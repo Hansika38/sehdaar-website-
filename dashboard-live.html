@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Readings | Sehdaar LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+  <style>
+    .reading-card { cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .reading-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--accent-gold); }
+  </style>
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="nav.live_readings">Live Readings</h1>
+            <p style="color:var(--text-secondary); margin-top:4px;">Click any telemetry card to inspect live probe readings, calibration, and real-time logs.</p>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <span class="badge badge-success" data-i18n="live.auto_refresh">⚡ Auto-refresh: ON (Every 10s)</span>
+          </div>
+        </div>
+
+        <!-- 3 Level Dropdowns: Farm Level, Pond Level, Farmer Level -->
+        <div class="card mb-24">
+          <div class="card-header" style="flex-direction:column; align-items:stretch; gap:12px;">
+            <h3 style="font-size:0.95rem; font-weight:700; color:var(--text-primary);">🎯 Live Telemetry Filters</h3>
+            <div class="filters-bar" style="flex-wrap:wrap; gap:16px;">
+              
+              <!-- 1. Farm Level Dropdown -->
+              <div style="display:flex; align-items:center; gap:8px;">
+                <label class="form-label" style="margin-bottom:0; font-weight:600;">🚜 Farm Level:</label>
+                <select class="filter-select" id="farmSelect" onchange="filterLiveReadings()">
+                  <option value="all">All Farms (4)</option>
+                  <option value="green_valley">Green Valley Farm</option>
+                  <option value="sunrise">Sunrise Aqua</option>
+                  <option value="river_bend">River Bend Farm</option>
+                  <option value="partner_d">Partner Farm D</option>
+                </select>
+              </div>
+
+              <!-- 2. Pond Level Dropdown -->
+              <div style="display:flex; align-items:center; gap:8px;">
+                <label class="form-label" style="margin-bottom:0; font-weight:600;">🌊 Pond Level:</label>
+                <select class="filter-select" id="pondSelect" onchange="filterLiveReadings()">
+                  <option value="all">All Ponds (15 Ponds)</option>
+                  <option value="Pond A">Pond A (Rohu Nursery)</option>
+                  <option value="Pond B">Pond B (Catla Grow-out)</option>
+                  <option value="Hatchery 1">Hatchery 1 (Spawn Tank)</option>
+                  <option value="North Pond">North Pond (Mrigal)</option>
+                </select>
+              </div>
+
+              <!-- 3. Farmer Level Dropdown -->
+              <div style="display:flex; align-items:center; gap:8px;">
+                <label class="form-label" style="margin-bottom:0; font-weight:600;">🧑‍🌾 Farmer Level:</label>
+                <select class="filter-select" id="farmerSelect" onchange="filterLiveReadings()">
+                  <option value="all">All Farmers (4)</option>
+                  <option value="rajesh">Rajesh Kumar (Hisar)</option>
+                  <option value="vikram">Vikram Singh (Karnal)</option>
+                  <option value="gurmail">Gurmail Singh (Sirsa)</option>
+                  <option value="sandeep">Sandeep Dhillon (Fatehabad)</option>
+                </select>
+              </div>
+
+              <span class="pagination-info" style="margin-left:auto;" id="updateTimer">Last updated: 10s ago</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Sensor Telemetry Cards (Clickable) -->
+        <div class="reading-cards" id="readingCards">
+          <!-- Card 1 -->
+          <div class="reading-card reading-normal" data-farm="green_valley" data-pond="Pond A" data-farmer="rajesh" onclick="openLiveTelemetryModal('Water Temperature (Pond A)', '27.5°C', 'Normal', 'Green Valley Farm', 'Rajesh Kumar')">
+            <span class="reading-card-status" style="background:var(--success);"></span>
+            <div class="reading-label">Temperature (Pond A) 🔍</div>
+            <div class="reading-value">27.5<span class="reading-unit">°C</span></div>
+            <div class="badge badge-success">Normal (Click for log)</div>
+            <div class="reading-time">Farm: Green Valley | Pond A | Farmer: Rajesh Kumar</div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="reading-card reading-normal" data-farm="green_valley" data-pond="Pond A" data-farmer="rajesh" onclick="openLiveTelemetryModal('Dissolved Oxygen (Pond A)', '6.2 mg/L', 'Normal', 'Green Valley Farm', 'Rajesh Kumar')">
+            <span class="reading-card-status" style="background:var(--success);"></span>
+            <div class="reading-label">Dissolved Oxygen (Pond A) 🔍</div>
+            <div class="reading-value">6.2<span class="reading-unit">mg/L</span></div>
+            <div class="badge badge-success">Normal (Click for log)</div>
+            <div class="reading-time">Farm: Green Valley | Pond A | Farmer: Rajesh Kumar</div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="reading-card reading-normal" data-farm="sunrise" data-pond="Pond B" data-farmer="vikram" onclick="openLiveTelemetryModal('pH Level (Pond B)', '7.1 pH', 'Normal', 'Sunrise Aqua', 'Vikram Singh')">
+            <span class="reading-card-status" style="background:var(--success);"></span>
+            <div class="reading-label">pH Level (Pond B) 🔍</div>
+            <div class="reading-value">7.1<span class="reading-unit">pH</span></div>
+            <div class="badge badge-success">Normal (Click for log)</div>
+            <div class="reading-time">Farm: Sunrise Aqua | Pond B | Farmer: Vikram Singh</div>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="reading-card reading-warning" data-farm="sunrise" data-pond="Pond B" data-farmer="vikram" onclick="openLiveTelemetryModal('Turbidity (Pond B)', '18.5 NTU', 'Warning', 'Sunrise Aqua', 'Vikram Singh')">
+            <span class="reading-card-status" style="background:var(--warning);"></span>
+            <div class="reading-label">Turbidity (Pond B) 🔍</div>
+            <div class="reading-value">18.5<span class="reading-unit">NTU</span></div>
+            <div class="badge badge-warning">Warning (Click for log)</div>
+            <div class="reading-time">Farm: Sunrise Aqua | Pond B | Farmer: Vikram Singh</div>
+          </div>
+
+          <!-- Card 5 -->
+          <div class="reading-card reading-normal" data-farm="river_bend" data-pond="Hatchery 1" data-farmer="gurmail" onclick="openLiveTelemetryModal('Salinity Level (Hatchery 1)', '0.3 PSU', 'Normal', 'River Bend Farm', 'Gurmail Singh')">
+            <span class="reading-card-status" style="background:var(--success);"></span>
+            <div class="reading-label">Salinity (Hatchery 1) 🔍</div>
+            <div class="reading-value">0.3<span class="reading-unit">PSU</span></div>
+            <div class="badge badge-success">Normal (Click for log)</div>
+            <div class="reading-time">Farm: River Bend | Hatchery 1 | Farmer: Gurmail Singh</div>
+          </div>
+
+          <!-- Card 6 -->
+          <div class="reading-card reading-critical" data-farm="river_bend" data-pond="Hatchery 1" data-farmer="gurmail" onclick="openLiveTelemetryModal('Bottom Temperature (Hatchery 1)', '31.2°C', 'Critical Alert', 'River Bend Farm', 'Gurmail Singh')">
+            <span class="reading-card-status" style="background:var(--danger);"></span>
+            <div class="reading-label">Bottom Temp (Hatchery 1) 🔍</div>
+            <div class="reading-value">31.2<span class="reading-unit">°C</span></div>
+            <div class="badge badge-danger">Critical Alert (Click)</div>
+            <div class="reading-time">Farm: River Bend | Hatchery 1 | Farmer: Gurmail Singh</div>
+          </div>
+
+          <!-- Card 7 -->
+          <div class="reading-card reading-warning" data-farm="partner_d" data-pond="North Pond" data-farmer="sandeep" onclick="openLiveTelemetryModal('Inlet Temperature (North Pond)', '29.8°C', 'Warning', 'Partner Farm D', 'Sandeep Dhillon')">
+            <span class="reading-card-status" style="background:var(--warning);"></span>
+            <div class="reading-label">Inlet Temp (North Pond) 🔍</div>
+            <div class="reading-value">29.8<span class="reading-unit">°C</span></div>
+            <div class="badge badge-warning">Warning (Click for log)</div>
+            <div class="reading-time">Farm: Partner D | North Pond | Farmer: Sandeep Dhillon</div>
+          </div>
+
+          <!-- Card 8 -->
+          <div class="reading-card reading-normal" data-farm="partner_d" data-pond="North Pond" data-farmer="sandeep" onclick="openLiveTelemetryModal('Outlet pH (North Pond)', '7.3 pH', 'Normal', 'Partner Farm D', 'Sandeep Dhillon')">
+            <span class="reading-card-status" style="background:var(--success);"></span>
+            <div class="reading-label">Outlet pH (North Pond) 🔍</div>
+            <div class="reading-value">7.3<span class="reading-unit">pH</span></div>
+            <div class="badge badge-success">Normal (Click for log)</div>
+            <div class="reading-time">Farm: Partner D | North Pond | Farmer: Sandeep Dhillon</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Live Telemetry Modal -->
+  <div class="modal-overlay" id="liveTelemetryModal">
+    <div class="modal" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="liveModalTitle">Live Sensor Telemetry</h3>
+        <button class="modal-close" onclick="closeModal('liveTelemetryModal')">&times;</button>
+      </div>
+      <div class="modal-body" style="line-height:1.6;">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#F8FAFC; padding:12px; border-radius:6px; border:1px solid var(--border); margin-bottom:12px;">
+          <div>
+            <span style="font-size:0.8rem; color:var(--text-secondary);">Current Reading</span>
+            <h2 id="liveModalVal" style="font-size:1.8rem; font-weight:800; color:var(--accent);">27.5°C</h2>
+          </div>
+          <span id="liveModalBadge" class="badge badge-success">Normal</span>
+        </div>
+        <p><strong>Farm Location:</strong> <span id="liveModalFarm">Green Valley Farm</span></p>
+        <p><strong>Assigned Farmer:</strong> <span id="liveModalFarmer">Rajesh Kumar</span></p>
+        <p><strong>Last Calibrated:</strong> 15 days ago (Passed QA Check)</p>
+        <p><strong>Telemetry Polling Interval:</strong> 30 Minutes (Default)</p>
+        <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--border);">
+        <h4 style="font-weight:700; color:var(--text-primary); margin-bottom:8px;">📈 Real-time Trend Stream</h4>
+        <div style="background:#0F172A; color:#5EEAD4; padding:12px; border-radius:6px; font-family:monospace; font-size:0.8rem;">
+          [18:25:01] SENSOR_PING: OK (Battery 98%)<br>
+          [18:25:31] TELEMETRY_PAYLOAD: 27.5°C | DO 6.2 mg/L<br>
+          [18:26:01] TELEMETRY_PAYLOAD: 27.6°C | DO 6.1 mg/L
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-outline" onclick="closeModal('liveTelemetryModal')">Close</button>
+        <button class="btn btn-accent" onclick="alert('Telemetry Force-Refreshed! (Simulated)')">🔄 Force Instant Refresh</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initDashboard('live', [
+        { href: 'dashboard.html', key: 'nav.dashboard', text: 'Dashboard' },
+        { href: '#', key: 'nav.live_readings', text: 'Live Readings' }
+      ]);
+
+      let count = 10;
+      setInterval(() => {
+        count--;
+        if (count < 0) {
+          count = 10;
+          document.querySelectorAll('.reading-value').forEach(el => {
+            let val = parseFloat(el.textContent);
+            let diff = (Math.random() - 0.5) * 0.2;
+            let unit = el.querySelector('.reading-unit').outerHTML;
+            el.innerHTML = (val + diff).toFixed(1) + unit;
+          });
+        }
+        document.getElementById('updateTimer').textContent = 'Last updated: ' + (10 - count) + 's ago';
+      }, 1000);
+    });
+
+    function openLiveTelemetryModal(title, val, badge, farm, farmer) {
+      document.getElementById('liveModalTitle').textContent = title;
+      document.getElementById('liveModalVal').textContent = val;
+      document.getElementById('liveModalBadge').textContent = badge;
+      document.getElementById('liveModalBadge').className = 'badge ' + (badge.includes('Critical') ? 'badge-danger' : (badge.includes('Warning') ? 'badge-warning' : 'badge-success'));
+      document.getElementById('liveModalFarm').textContent = farm;
+      document.getElementById('liveModalFarmer').textContent = farmer;
+      openModal('liveTelemetryModal');
+    }
+
+    function filterLiveReadings() {
+      const farmVal = document.getElementById('farmSelect').value;
+      const pondVal = document.getElementById('pondSelect').value;
+      const farmerVal = document.getElementById('farmerSelect').value;
+
+      const cards = document.querySelectorAll('#readingCards .reading-card');
+      cards.forEach(card => {
+        const cFarm = card.getAttribute('data-farm');
+        const cPond = card.getAttribute('data-pond');
+        const cFarmer = card.getAttribute('data-farmer');
+
+        let matchFarm = (farmVal === 'all' || farmVal === cFarm);
+        let matchPond = (pondVal === 'all' || pondVal === cPond);
+        let matchFarmer = (farmerVal === 'all' || farmerVal === cFarmer);
+
+        if (matchFarm && matchPond && matchFarmer) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

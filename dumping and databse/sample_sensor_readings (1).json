@@ -1,0 +1,37 @@
+{
+  "device_id": "SN-IOT-2024-001",
+  "farm": "North Kerala Farm",
+  "exported_at": "2024-07-15T06:00:00Z",
+  "sensors": [
+    {
+      "sensor_id": 1,
+      "value": 6.83,
+      "raw_value": "6.83",
+      "recorded_at": "2024-07-15 00:00:00"
+    },
+    {
+      "sensor_id": 1,
+      "value": 6.75,
+      "raw_value": "6.75",
+      "recorded_at": "2024-07-15 01:00:00"
+    },
+    {
+      "sensor_id": 2,
+      "value": 28.4,
+      "raw_value": "28.4",
+      "recorded_at": "2024-07-15 00:00:00"
+    },
+    {
+      "sensor_id": 2,
+      "value": 28.6,
+      "raw_value": "28.6",
+      "recorded_at": "2024-07-15 01:00:00"
+    },
+    {
+      "sensor_id": 3,
+      "value": 7.2,
+      "raw_value": "7.2",
+      "recorded_at": "2024-07-15 00:00:00"
+    }
+  ]
+}

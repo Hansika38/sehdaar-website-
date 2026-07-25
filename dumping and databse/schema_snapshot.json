@@ -1,0 +1,4571 @@
+{
+  "columns": {
+    "app_setting_t": {
+      "APP_SETTING_ID": {
+        "name": "APP_SETTING_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "USER_ID": {
+        "name": "USER_ID",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SETTING_KEY": {
+        "name": "SETTING_KEY",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "SETTING_VALUE": {
+        "name": "SETTING_VALUE",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "DATA_TYPE": {
+        "name": "DATA_TYPE",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": "STRING",
+        "is_auto_increment": false,
+        "max_length": 7,
+        "enum_values": [
+          "STRING",
+          "INTEGER",
+          "BOOLEAN",
+          "DECIMAL",
+          "JSON"
+        ]
+      },
+      "SETTING_GROUP": {
+        "name": "SETTING_GROUP",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 50,
+        "enum_values": []
+      },
+      "DESCRIPTION": {
+        "name": "DESCRIPTION",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "IS_SYSTEM": {
+        "name": "IS_SYSTEM",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "0",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "audit_log_t": {
+      "AUDIT_ID": {
+        "name": "AUDIT_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "TABLE_NAME": {
+        "name": "TABLE_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "RECORD_ID": {
+        "name": "RECORD_ID",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "ACTION": {
+        "name": "ACTION",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 6,
+        "enum_values": [
+          "INSERT",
+          "UPDATE",
+          "DELETE"
+        ]
+      },
+      "OLD_VALUES": {
+        "name": "OLD_VALUES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "NEW_VALUES": {
+        "name": "NEW_VALUES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "CHANGED_BY": {
+        "name": "CHANGED_BY",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SESSION_ID": {
+        "name": "SESSION_ID",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "batch_t": {
+      "BATCH_ID": {
+        "name": "BATCH_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SPECIES_ID": {
+        "name": "SPECIES_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "POND_ID": {
+        "name": "POND_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "BATCH_DATE": {
+        "name": "BATCH_DATE",
+        "data_type": "date",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "QUANTITY": {
+        "name": "QUANTITY",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": "0",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "BATCH_STATUS": {
+        "name": "BATCH_STATUS",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": "OPEN",
+        "is_auto_increment": false,
+        "max_length": 6,
+        "enum_values": [
+          "OPEN",
+          "CLOSED"
+        ]
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "device_setting_t": {
+      "DEVICE_SETTING_ID": {
+        "name": "DEVICE_SETTING_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "DEVICE_ID": {
+        "name": "DEVICE_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SETTING_KEY": {
+        "name": "SETTING_KEY",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "SETTING_VALUE": {
+        "name": "SETTING_VALUE",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "DATA_TYPE": {
+        "name": "DATA_TYPE",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": "STRING",
+        "is_auto_increment": false,
+        "max_length": 7,
+        "enum_values": [
+          "STRING",
+          "INTEGER",
+          "BOOLEAN",
+          "DECIMAL",
+          "JSON"
+        ]
+      },
+      "SETTING_GROUP": {
+        "name": "SETTING_GROUP",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 50,
+        "enum_values": []
+      },
+      "DESCRIPTION": {
+        "name": "DESCRIPTION",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "IS_SYNCED": {
+        "name": "IS_SYNCED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "0",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LAST_SYNCED_ON": {
+        "name": "LAST_SYNCED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "device_t": {
+      "DEVICE_ID": {
+        "name": "DEVICE_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "POND_ID": {
+        "name": "POND_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "USER_ID": {
+        "name": "USER_ID",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "FACTORY_ID": {
+        "name": "FACTORY_ID",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 45,
+        "enum_values": []
+      },
+      "DEVICE_ALIAS": {
+        "name": "DEVICE_ALIAS",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "LATITUDE": {
+        "name": "LATITUDE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LONGITUDE": {
+        "name": "LONGITUDE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "INSTALLATION_DATE": {
+        "name": "INSTALLATION_DATE",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LAST_REPORTED_ON": {
+        "name": "LAST_REPORTED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "FIRMWARE_VERSION": {
+        "name": "FIRMWARE_VERSION",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 20,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "farm_t": {
+      "FARM_ID": {
+        "name": "FARM_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "USER_ID": {
+        "name": "USER_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "FARM_NAME": {
+        "name": "FARM_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "FARM_TYPE": {
+        "name": "FARM_TYPE",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 45,
+        "enum_values": []
+      },
+      "ADDRESS": {
+        "name": "ADDRESS",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "LATITUDE": {
+        "name": "LATITUDE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LONGITUDE": {
+        "name": "LONGITUDE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "TOTAL_AREA_ACRE": {
+        "name": "TOTAL_AREA_ACRE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LICENCE_NUMBER": {
+        "name": "LICENCE_NUMBER",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "LICENCE_EXPIRY": {
+        "name": "LICENCE_EXPIRY",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "feedback_t": {
+      "FEEDBACK_ID": {
+        "name": "FEEDBACK_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "FARM_ID": {
+        "name": "FARM_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "VISIT_ID": {
+        "name": "VISIT_ID",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SUBMITTED_BY": {
+        "name": "SUBMITTED_BY",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "FEEDBACK_DATE": {
+        "name": "FEEDBACK_DATE",
+        "data_type": "date",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "FEEDBACK_NOTE": {
+        "name": "FEEDBACK_NOTE",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "fish_report_t": {
+      "REPORT_ID": {
+        "name": "REPORT_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "POND_ID": {
+        "name": "POND_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "REPORT_WEEK_START": {
+        "name": "REPORT_WEEK_START",
+        "data_type": "date",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "REPORT_WEEK_END": {
+        "name": "REPORT_WEEK_END",
+        "data_type": "date",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "FISH_COUNT_START": {
+        "name": "FISH_COUNT_START",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "FISH_COUNT_END": {
+        "name": "FISH_COUNT_END",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "MORTALITY_THIS_WEEK": {
+        "name": "MORTALITY_THIS_WEEK",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": "0",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "AVG_WEIGHT_G": {
+        "name": "AVG_WEIGHT_G",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "AVG_SIZE_CM": {
+        "name": "AVG_SIZE_CM",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "GENERATED_ON": {
+        "name": "GENERATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "GENERATED_BY": {
+        "name": "GENERATED_BY",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": "SYSTEM",
+        "is_auto_increment": false,
+        "max_length": 50,
+        "enum_values": []
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "fish_species_t": {
+      "SPECIES_ID": {
+        "name": "SPECIES_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "COMMON_NAME": {
+        "name": "COMMON_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "SCIENTIFIC_NAME": {
+        "name": "SCIENTIFIC_NAME",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "AVG_TIME_TO_HALF_KG": {
+        "name": "AVG_TIME_TO_HALF_KG",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "AVG_TIME_TO_ONE_KG": {
+        "name": "AVG_TIME_TO_ONE_KG",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "AVG_DAYS_TO_MARKET": {
+        "name": "AVG_DAYS_TO_MARKET",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "OPTIMAL_TEMP_MIN": {
+        "name": "OPTIMAL_TEMP_MIN",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "OPTIMAL_TEMP_MAX": {
+        "name": "OPTIMAL_TEMP_MAX",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "OPTIMAL_PH_MIN": {
+        "name": "OPTIMAL_PH_MIN",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "OPTIMAL_PH_MAX": {
+        "name": "OPTIMAL_PH_MAX",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "OPTIMAL_DO_MIN": {
+        "name": "OPTIMAL_DO_MIN",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "fish_t": {
+      "FISH_ID": {
+        "name": "FISH_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "POND_ID": {
+        "name": "POND_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SPECIES_ID": {
+        "name": "SPECIES_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SUPPLIER_ID": {
+        "name": "SUPPLIER_ID",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "TAG_ID": {
+        "name": "TAG_ID",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 50,
+        "enum_values": []
+      },
+      "PLACE_OF_INTRODUCTION": {
+        "name": "PLACE_OF_INTRODUCTION",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "DATE_OF_BIRTH": {
+        "name": "DATE_OF_BIRTH",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "DATE_OF_INTRODUCTION": {
+        "name": "DATE_OF_INTRODUCTION",
+        "data_type": "date",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "ENTRY_DATETIME": {
+        "name": "ENTRY_DATETIME",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "GENDER": {
+        "name": "GENDER",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": "UNKNOWN",
+        "is_auto_increment": false,
+        "max_length": 7,
+        "enum_values": [
+          "MALE",
+          "FEMALE",
+          "UNKNOWN"
+        ]
+      },
+      "CURRENT_STATUS": {
+        "name": "CURRENT_STATUS",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": "ALIVE",
+        "is_auto_increment": false,
+        "max_length": 11,
+        "enum_values": [
+          "ALIVE",
+          "CULLED",
+          "SOLD",
+          "DECEASED",
+          "TRANSFERRED"
+        ]
+      },
+      "DATE_OF_CULLING": {
+        "name": "DATE_OF_CULLING",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CULLING_REASON": {
+        "name": "CULLING_REASON",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "CULLING_WEIGHT_G": {
+        "name": "CULLING_WEIGHT_G",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "housekeeping_t": {
+      "HK_ID": {
+        "name": "HK_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "POND_ID": {
+        "name": "POND_ID",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "FARM_ID": {
+        "name": "FARM_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "JOB_ID": {
+        "name": "JOB_ID",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "TASK_TYPE": {
+        "name": "TASK_TYPE",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 50,
+        "enum_values": []
+      },
+      "TASK_DETAIL": {
+        "name": "TASK_DETAIL",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "AREA": {
+        "name": "AREA",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "ASSIGNED_TO": {
+        "name": "ASSIGNED_TO",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "ASSIGNED_BY": {
+        "name": "ASSIGNED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "ASSIGNED_DATE": {
+        "name": "ASSIGNED_DATE",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "DUE_DATE": {
+        "name": "DUE_DATE",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CHEMICALS_USED": {
+        "name": "CHEMICALS_USED",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "COMPLETED": {
+        "name": "COMPLETED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "0",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "COMPLETED_BY": {
+        "name": "COMPLETED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "COMPLETED_ON": {
+        "name": "COMPLETED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "COMPLETION_NOTES": {
+        "name": "COMPLETION_NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "VERIFIED_BY": {
+        "name": "VERIFIED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "VERIFIED_ON": {
+        "name": "VERIFIED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "job_t": {
+      "JOB_ID": {
+        "name": "JOB_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "JOB_NAME": {
+        "name": "JOB_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "JOB_CATEGORY": {
+        "name": "JOB_CATEGORY",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 50,
+        "enum_values": []
+      },
+      "JOB_DESCRIPTION": {
+        "name": "JOB_DESCRIPTION",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "ESTIMATED_HOURS": {
+        "name": "ESTIMATED_HOURS",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "FREQUENCY": {
+        "name": "FREQUENCY",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 20,
+        "enum_values": []
+      },
+      "REQUIRES_CHEMICALS": {
+        "name": "REQUIRES_CHEMICALS",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "0",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "REQUIRES_VERIFICATION": {
+        "name": "REQUIRES_VERIFICATION",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "login_log_t": {
+      "LOG_ID": {
+        "name": "LOG_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LOGIN_ID": {
+        "name": "LOGIN_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SESSION_ID": {
+        "name": "SESSION_ID",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "REMOTE_ADDR": {
+        "name": "REMOTE_ADDR",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 45,
+        "enum_values": []
+      },
+      "FWD_FOR": {
+        "name": "FWD_FOR",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 45,
+        "enum_values": []
+      },
+      "USER_AGENT": {
+        "name": "USER_AGENT",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "DEVICE_TYPE": {
+        "name": "DEVICE_TYPE",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 45,
+        "enum_values": []
+      },
+      "ACTION": {
+        "name": "ACTION",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": "LOGIN",
+        "is_auto_increment": false,
+        "max_length": 12,
+        "enum_values": [
+          "LOGIN",
+          "LOGOUT",
+          "TIMEOUT",
+          "OTP_SENT",
+          "OTP_VERIFIED",
+          "OTP_FAILED"
+        ]
+      },
+      "NOTE": {
+        "name": "NOTE",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "login_role_t": {
+      "ROLE_ID": {
+        "name": "ROLE_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "ROLE_NAME": {
+        "name": "ROLE_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 45,
+        "enum_values": []
+      },
+      "DESCRIPTION": {
+        "name": "DESCRIPTION",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "login_t": {
+      "LOGIN_ID": {
+        "name": "LOGIN_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LOGIN_EMAIL": {
+        "name": "LOGIN_EMAIL",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "LOGIN_PASSWORD": {
+        "name": "LOGIN_PASSWORD",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 128,
+        "enum_values": []
+      },
+      "ROLE_ID": {
+        "name": "ROLE_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": "5",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "IS_LOGGED_IN": {
+        "name": "IS_LOGGED_IN",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "0",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LAST_LOGIN": {
+        "name": "LAST_LOGIN",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LOGIN_ATTEMPTS": {
+        "name": "LOGIN_ATTEMPTS",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": "0",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "ITERATIONS": {
+        "name": "ITERATIONS",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": "10000",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SALT": {
+        "name": "SALT",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": "CHANGEME",
+        "is_auto_increment": false,
+        "max_length": 32,
+        "enum_values": []
+      },
+      "OTP_CODE": {
+        "name": "OTP_CODE",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 128,
+        "enum_values": []
+      },
+      "OTP_EXPIRES": {
+        "name": "OTP_EXPIRES",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "OTP_VERIFIED": {
+        "name": "OTP_VERIFIED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "0",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "OTP_ATTEMPTS": {
+        "name": "OTP_ATTEMPTS",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": "0",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "RESET_TOKEN": {
+        "name": "RESET_TOKEN",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 128,
+        "enum_values": []
+      },
+      "RESET_EXPIRES": {
+        "name": "RESET_EXPIRES",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "MOBILE_IS_ENABLED": {
+        "name": "MOBILE_IS_ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "EMAIL_IS_ENABLED": {
+        "name": "EMAIL_IS_ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "medical_record_t": {
+      "MED_ID": {
+        "name": "MED_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "POND_ID": {
+        "name": "POND_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "RECORD_DATE": {
+        "name": "RECORD_DATE",
+        "data_type": "date",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CONDITION_OBSERVED": {
+        "name": "CONDITION_OBSERVED",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "DIAGNOSIS": {
+        "name": "DIAGNOSIS",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "TREATMENT_GIVEN": {
+        "name": "TREATMENT_GIVEN",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "DRUG_NAME": {
+        "name": "DRUG_NAME",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "DOSAGE": {
+        "name": "DOSAGE",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "TREATED_BY": {
+        "name": "TREATED_BY",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "WITHDRAWAL_PERIOD_END": {
+        "name": "WITHDRAWAL_PERIOD_END",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "MORTALITY_COUNT": {
+        "name": "MORTALITY_COUNT",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": "0",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "RESOLVED": {
+        "name": "RESOLVED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "0",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "RESOLUTION_DATE": {
+        "name": "RESOLUTION_DATE",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "pond_lease_t": {
+      "LEASE_ID": {
+        "name": "LEASE_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "POND_ID": {
+        "name": "POND_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LESSOR_NAME": {
+        "name": "LESSOR_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "LESSOR_CONTACT": {
+        "name": "LESSOR_CONTACT",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 20,
+        "enum_values": []
+      },
+      "LESSOR_EMAIL": {
+        "name": "LESSOR_EMAIL",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "LESSOR_ADDRESS": {
+        "name": "LESSOR_ADDRESS",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "LEASE_START_DATE": {
+        "name": "LEASE_START_DATE",
+        "data_type": "date",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LEASE_END_DATE": {
+        "name": "LEASE_END_DATE",
+        "data_type": "date",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LEASE_AMOUNT": {
+        "name": "LEASE_AMOUNT",
+        "data_type": "decimal",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LEASE_CURRENCY": {
+        "name": "LEASE_CURRENCY",
+        "data_type": "char",
+        "is_nullable": false,
+        "default": "INR",
+        "is_auto_increment": false,
+        "max_length": 3,
+        "enum_values": []
+      },
+      "PAYMENT_FREQUENCY": {
+        "name": "PAYMENT_FREQUENCY",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": "YEARLY",
+        "is_auto_increment": false,
+        "max_length": 11,
+        "enum_values": [
+          "MONTHLY",
+          "QUARTERLY",
+          "HALF_YEARLY",
+          "YEARLY",
+          "ONE_TIME"
+        ]
+      },
+      "LEASE_STATUS": {
+        "name": "LEASE_STATUS",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": "ACTIVE",
+        "is_auto_increment": false,
+        "max_length": 10,
+        "enum_values": [
+          "ACTIVE",
+          "EXPIRED",
+          "TERMINATED",
+          "RENEWED"
+        ]
+      },
+      "RENEWAL_REMINDER_DATE": {
+        "name": "RENEWAL_REMINDER_DATE",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LEASE_DOCUMENT_PATH": {
+        "name": "LEASE_DOCUMENT_PATH",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "pond_public_permit_t": {
+      "PERMIT_ID": {
+        "name": "PERMIT_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "POND_ID": {
+        "name": "POND_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "PERMIT_NUMBER": {
+        "name": "PERMIT_NUMBER",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "PERMIT_TYPE": {
+        "name": "PERMIT_TYPE",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": "AQUACULTURE",
+        "is_auto_increment": false,
+        "max_length": 13,
+        "enum_values": [
+          "FISHING",
+          "WATER_USE",
+          "ENVIRONMENTAL",
+          "AQUACULTURE",
+          "OTHER"
+        ]
+      },
+      "ISSUING_AUTHORITY": {
+        "name": "ISSUING_AUTHORITY",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 150,
+        "enum_values": []
+      },
+      "ISSUE_DATE": {
+        "name": "ISSUE_DATE",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "EXPIRY_DATE": {
+        "name": "EXPIRY_DATE",
+        "data_type": "date",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "PERMIT_STATUS": {
+        "name": "PERMIT_STATUS",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": "ACTIVE",
+        "is_auto_increment": false,
+        "max_length": 9,
+        "enum_values": [
+          "ACTIVE",
+          "EXPIRED",
+          "REVOKED",
+          "SUSPENDED"
+        ]
+      },
+      "RENEWAL_REMINDER_DATE": {
+        "name": "RENEWAL_REMINDER_DATE",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "PERMIT_FEE": {
+        "name": "PERMIT_FEE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "FEE_CURRENCY": {
+        "name": "FEE_CURRENCY",
+        "data_type": "char",
+        "is_nullable": true,
+        "default": "INR",
+        "is_auto_increment": false,
+        "max_length": 3,
+        "enum_values": []
+      },
+      "PERMIT_DOCUMENT_PATH": {
+        "name": "PERMIT_DOCUMENT_PATH",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "pond_t": {
+      "POND_ID": {
+        "name": "POND_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "FARM_ID": {
+        "name": "FARM_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "POND_NAME": {
+        "name": "POND_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "ADDRESS": {
+        "name": "ADDRESS",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "LATITUDE": {
+        "name": "LATITUDE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LONGITUDE": {
+        "name": "LONGITUDE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "AREA_ACRE": {
+        "name": "AREA_ACRE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "DEPTH_METERS": {
+        "name": "DEPTH_METERS",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "WATER_SOURCE": {
+        "name": "WATER_SOURCE",
+        "data_type": "set",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 53,
+        "enum_values": [
+          "RIVER",
+          "BOREHOLE",
+          "SEA",
+          "MUNICIPAL",
+          "RAINWATER",
+          "CANAL",
+          "RECYCLED"
+        ]
+      },
+      "POND_TYPE": {
+        "name": "POND_TYPE",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": "PRIVATE",
+        "is_auto_increment": false,
+        "max_length": 7,
+        "enum_values": [
+          "PUBLIC",
+          "PRIVATE"
+        ]
+      },
+      "OWNERSHIP_TYPE": {
+        "name": "OWNERSHIP_TYPE",
+        "data_type": "enum",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 6,
+        "enum_values": [
+          "OWNED",
+          "LEASED"
+        ]
+      },
+      "CURRENT_FISH_COUNT": {
+        "name": "CURRENT_FISH_COUNT",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": "0",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "pond_water_source_t": {
+      "POND_ID": {
+        "name": "POND_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SOURCE_ID": {
+        "name": "SOURCE_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "sensor_alert_t": {
+      "ALERT_ID": {
+        "name": "ALERT_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SENSOR_ID": {
+        "name": "SENSOR_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "ALERT_NAME": {
+        "name": "ALERT_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "MIN_VALUE": {
+        "name": "MIN_VALUE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "MAX_VALUE": {
+        "name": "MAX_VALUE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SEVERITY": {
+        "name": "SEVERITY",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": "MEDIUM",
+        "is_auto_increment": false,
+        "max_length": 8,
+        "enum_values": [
+          "LOW",
+          "MEDIUM",
+          "HIGH",
+          "CRITICAL"
+        ]
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "sensor_archive_t": {
+      "READING_ID": {
+        "name": "READING_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SENSOR_ID": {
+        "name": "SENSOR_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "VALUE": {
+        "name": "VALUE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "RAW_VALUE": {
+        "name": "RAW_VALUE",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 45,
+        "enum_values": []
+      },
+      "RECORDED_AT": {
+        "name": "RECORDED_AT",
+        "data_type": "datetime",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "sensor_area_t": {
+      "AREA_ID": {
+        "name": "AREA_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "AREA_NAME": {
+        "name": "AREA_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "AREA_DESCRIPTION": {
+        "name": "AREA_DESCRIPTION",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "VERTICAL_POSITION": {
+        "name": "VERTICAL_POSITION",
+        "data_type": "enum",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 7,
+        "enum_values": [
+          "SURFACE",
+          "MID",
+          "BOTTOM",
+          "CUSTOM"
+        ]
+      },
+      "DEPTH_FROM_SURFACE_CM": {
+        "name": "DEPTH_FROM_SURFACE_CM",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "HORIZONTAL_POSITION": {
+        "name": "HORIZONTAL_POSITION",
+        "data_type": "enum",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 6,
+        "enum_values": [
+          "CENTRE",
+          "NORTH",
+          "SOUTH",
+          "EAST",
+          "WEST",
+          "INLET",
+          "OUTLET",
+          "CUSTOM"
+        ]
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "sensor_incident_t": {
+      "INCIDENT_ID": {
+        "name": "INCIDENT_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "ALERT_ID": {
+        "name": "ALERT_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SENSOR_ID": {
+        "name": "SENSOR_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "BREACH_VALUE": {
+        "name": "BREACH_VALUE",
+        "data_type": "decimal",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "ACKNOWLEDGED": {
+        "name": "ACKNOWLEDGED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "0",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "ACK_BY": {
+        "name": "ACK_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "ACK_ON": {
+        "name": "ACK_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "sensor_realtime_t": {
+      "READING_ID": {
+        "name": "READING_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SENSOR_ID": {
+        "name": "SENSOR_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "VALUE": {
+        "name": "VALUE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "RAW_VALUE": {
+        "name": "RAW_VALUE",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 45,
+        "enum_values": []
+      },
+      "RECORDED_AT": {
+        "name": "RECORDED_AT",
+        "data_type": "datetime",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "sensor_ref_t": {
+      "SENSOR_ID": {
+        "name": "SENSOR_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "DEVICE_ID": {
+        "name": "DEVICE_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SENSOR_TYPE_ID": {
+        "name": "SENSOR_TYPE_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SENSOR_AREA_ID": {
+        "name": "SENSOR_AREA_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SENSOR_NAME": {
+        "name": "SENSOR_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "FACTORY_SENSOR_ID": {
+        "name": "FACTORY_SENSOR_ID",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 45,
+        "enum_values": []
+      },
+      "INSTALLATION_DATE": {
+        "name": "INSTALLATION_DATE",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "sensor_type_t": {
+      "SENSOR_TYPE_ID": {
+        "name": "SENSOR_TYPE_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SENSOR_TYPE_NAME": {
+        "name": "SENSOR_TYPE_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "UNIT": {
+        "name": "UNIT",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 20,
+        "enum_values": []
+      },
+      "DESCRIPTION": {
+        "name": "DESCRIPTION",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "MIN_POSSIBLE_VALUE": {
+        "name": "MIN_POSSIBLE_VALUE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "MAX_POSSIBLE_VALUE": {
+        "name": "MAX_POSSIBLE_VALUE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "staff_t": {
+      "STAFF_ID": {
+        "name": "STAFF_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "FARM_ID": {
+        "name": "FARM_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LOGIN_ID": {
+        "name": "LOGIN_ID",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "FIRST_NAME": {
+        "name": "FIRST_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 45,
+        "enum_values": []
+      },
+      "LAST_NAME": {
+        "name": "LAST_NAME",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 45,
+        "enum_values": []
+      },
+      "STAFF_TYPE": {
+        "name": "STAFF_TYPE",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": "WORKER",
+        "is_auto_increment": false,
+        "max_length": 10,
+        "enum_values": [
+          "WORKER",
+          "SUPERVISOR",
+          "MANAGER"
+        ]
+      },
+      "DESIGNATION": {
+        "name": "DESIGNATION",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "SUPERVISOR_ID": {
+        "name": "SUPERVISOR_ID",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CONTACT_NUMBER": {
+        "name": "CONTACT_NUMBER",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 20,
+        "enum_values": []
+      },
+      "EMAIL": {
+        "name": "EMAIL",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "ADDRESS": {
+        "name": "ADDRESS",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "JOIN_DATE": {
+        "name": "JOIN_DATE",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "AADHAAR_ID": {
+        "name": "AADHAAR_ID",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 20,
+        "enum_values": []
+      },
+      "BANK_NAME": {
+        "name": "BANK_NAME",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "BANK_BRANCH_NUMBER": {
+        "name": "BANK_BRANCH_NUMBER",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "BANK_ACCOUNT_NAME": {
+        "name": "BANK_ACCOUNT_NAME",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "BANK_ACCOUNT_NUMBER": {
+        "name": "BANK_ACCOUNT_NUMBER",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "BANK_SWIFT_CODE": {
+        "name": "BANK_SWIFT_CODE",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "system_log_t": {
+      "LOG_ID": {
+        "name": "LOG_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "MODULE_NAME": {
+        "name": "MODULE_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "LOG_LEVEL": {
+        "name": "LOG_LEVEL",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": "INFO",
+        "is_auto_increment": false,
+        "max_length": 5,
+        "enum_values": [
+          "INFO",
+          "WARN",
+          "ERROR",
+          "DEBUG"
+        ]
+      },
+      "LOG_DETAIL": {
+        "name": "LOG_DETAIL",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "TIME_TAKEN_MS": {
+        "name": "TIME_TAKEN_MS",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SESSION_ID": {
+        "name": "SESSION_ID",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "user_t": {
+      "USER_ID": {
+        "name": "USER_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LOGIN_ID": {
+        "name": "LOGIN_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "DISPLAY_NAME": {
+        "name": "DISPLAY_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "LEGAL_NAME": {
+        "name": "LEGAL_NAME",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "ENTITY_TYPE": {
+        "name": "ENTITY_TYPE",
+        "data_type": "enum",
+        "is_nullable": false,
+        "default": "INDIVIDUAL",
+        "is_auto_increment": false,
+        "max_length": 11,
+        "enum_values": [
+          "INDIVIDUAL",
+          "COMPANY",
+          "JOINT_GROUP"
+        ]
+      },
+      "AADHAAR_ID": {
+        "name": "AADHAAR_ID",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 20,
+        "enum_values": []
+      },
+      "ADDRESS": {
+        "name": "ADDRESS",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "MOBILE": {
+        "name": "MOBILE",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 20,
+        "enum_values": []
+      },
+      "EMAIL": {
+        "name": "EMAIL",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "ALTERNATE NUMBER": {
+        "name": "ALTERNATE NUMBER",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 20,
+        "enum_values": []
+      },
+      "LATITUDE": {
+        "name": "LATITUDE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "LONGITUDE": {
+        "name": "LONGITUDE",
+        "data_type": "decimal",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "BANK_NAME": {
+        "name": "BANK_NAME",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "BANK_BRANCH_NUMBER": {
+        "name": "BANK_BRANCH_NUMBER",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "BANK_ACCOUNT_NAME": {
+        "name": "BANK_ACCOUNT_NAME",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "BANK_ACCOUNT_NUMBER": {
+        "name": "BANK_ACCOUNT_NUMBER",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "BANK_SWIFT_CODE": {
+        "name": "BANK_SWIFT_CODE",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 64,
+        "enum_values": []
+      },
+      "LOGO_PATH": {
+        "name": "LOGO_PATH",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "visitor_log_t": {
+      "VISIT_ID": {
+        "name": "VISIT_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "FARM_ID": {
+        "name": "FARM_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "VISITOR_NAME": {
+        "name": "VISITOR_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "VISITOR_COMPANY": {
+        "name": "VISITOR_COMPANY",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "CONTACT_NUMBER": {
+        "name": "CONTACT_NUMBER",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 20,
+        "enum_values": []
+      },
+      "PURPOSE": {
+        "name": "PURPOSE",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 50,
+        "enum_values": []
+      },
+      "VISIT_DATE": {
+        "name": "VISIT_DATE",
+        "data_type": "date",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "TIME_IN": {
+        "name": "TIME_IN",
+        "data_type": "time",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "TIME_OUT": {
+        "name": "TIME_OUT",
+        "data_type": "time",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "HOST_STAFF_ID": {
+        "name": "HOST_STAFF_ID",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "NOTES": {
+        "name": "NOTES",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 65535,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    },
+    "water_source_t": {
+      "SOURCE_ID": {
+        "name": "SOURCE_ID",
+        "data_type": "int",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": true,
+        "max_length": null,
+        "enum_values": []
+      },
+      "SOURCE_NAME": {
+        "name": "SOURCE_NAME",
+        "data_type": "varchar",
+        "is_nullable": false,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 100,
+        "enum_values": []
+      },
+      "DESCRIPTION": {
+        "name": "DESCRIPTION",
+        "data_type": "varchar",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": 255,
+        "enum_values": []
+      },
+      "ENABLED": {
+        "name": "ENABLED",
+        "data_type": "tinyint",
+        "is_nullable": false,
+        "default": "1",
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_ON": {
+        "name": "CREATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "CREATED_BY": {
+        "name": "CREATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_ON": {
+        "name": "UPDATED_ON",
+        "data_type": "datetime",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      },
+      "UPDATED_BY": {
+        "name": "UPDATED_BY",
+        "data_type": "int",
+        "is_nullable": true,
+        "default": null,
+        "is_auto_increment": false,
+        "max_length": null,
+        "enum_values": []
+      }
+    }
+  },
+  "primary_keys": {
+    "app_setting_t": [
+      "APP_SETTING_ID"
+    ],
+    "audit_log_t": [
+      "AUDIT_ID"
+    ],
+    "batch_t": [
+      "BATCH_ID"
+    ],
+    "device_setting_t": [
+      "DEVICE_SETTING_ID"
+    ],
+    "device_t": [
+      "DEVICE_ID"
+    ],
+    "farm_t": [
+      "FARM_ID"
+    ],
+    "feedback_t": [
+      "FEEDBACK_ID"
+    ],
+    "fish_report_t": [
+      "REPORT_ID"
+    ],
+    "fish_species_t": [
+      "SPECIES_ID"
+    ],
+    "fish_t": [
+      "FISH_ID"
+    ],
+    "housekeeping_t": [
+      "HK_ID"
+    ],
+    "job_t": [
+      "JOB_ID"
+    ],
+    "login_log_t": [
+      "LOG_ID"
+    ],
+    "login_role_t": [
+      "ROLE_ID"
+    ],
+    "login_t": [
+      "LOGIN_ID"
+    ],
+    "medical_record_t": [
+      "MED_ID"
+    ],
+    "pond_lease_t": [
+      "LEASE_ID"
+    ],
+    "pond_public_permit_t": [
+      "PERMIT_ID"
+    ],
+    "pond_t": [
+      "POND_ID"
+    ],
+    "pond_water_source_t": [
+      "POND_ID",
+      "SOURCE_ID"
+    ],
+    "sensor_alert_t": [
+      "ALERT_ID"
+    ],
+    "sensor_archive_t": [
+      "READING_ID"
+    ],
+    "sensor_area_t": [
+      "AREA_ID"
+    ],
+    "sensor_incident_t": [
+      "INCIDENT_ID"
+    ],
+    "sensor_realtime_t": [
+      "READING_ID"
+    ],
+    "sensor_ref_t": [
+      "SENSOR_ID"
+    ],
+    "sensor_type_t": [
+      "SENSOR_TYPE_ID"
+    ],
+    "staff_t": [
+      "STAFF_ID"
+    ],
+    "system_log_t": [
+      "LOG_ID"
+    ],
+    "user_t": [
+      "USER_ID"
+    ],
+    "visitor_log_t": [
+      "VISIT_ID"
+    ],
+    "water_source_t": [
+      "SOURCE_ID"
+    ]
+  },
+  "unique_keys": {
+    "app_setting_t": [
+      [
+        "SETTING_KEY",
+        "USER_ID"
+      ]
+    ],
+    "audit_log_t": [],
+    "batch_t": [
+      [
+        "SPECIES_ID",
+        "POND_ID",
+        "BATCH_DATE"
+      ]
+    ],
+    "device_setting_t": [
+      [
+        "SETTING_KEY",
+        "DEVICE_ID"
+      ]
+    ],
+    "device_t": [
+      [
+        "FACTORY_ID"
+      ]
+    ],
+    "farm_t": [],
+    "feedback_t": [],
+    "fish_report_t": [],
+    "fish_species_t": [
+      [
+        "SCIENTIFIC_NAME"
+      ],
+      [
+        "COMMON_NAME"
+      ]
+    ],
+    "fish_t": [
+      [
+        "TAG_ID"
+      ]
+    ],
+    "housekeeping_t": [],
+    "job_t": [
+      [
+        "JOB_NAME"
+      ]
+    ],
+    "login_log_t": [],
+    "login_role_t": [
+      [
+        "ROLE_NAME"
+      ]
+    ],
+    "login_t": [
+      [
+        "LOGIN_EMAIL"
+      ]
+    ],
+    "medical_record_t": [],
+    "pond_lease_t": [],
+    "pond_public_permit_t": [],
+    "pond_t": [],
+    "pond_water_source_t": [],
+    "sensor_alert_t": [],
+    "sensor_archive_t": [],
+    "sensor_area_t": [
+      [
+        "AREA_NAME"
+      ]
+    ],
+    "sensor_incident_t": [],
+    "sensor_realtime_t": [],
+    "sensor_ref_t": [],
+    "sensor_type_t": [
+      [
+        "SENSOR_TYPE_NAME"
+      ]
+    ],
+    "staff_t": [],
+    "system_log_t": [],
+    "user_t": [],
+    "visitor_log_t": [],
+    "water_source_t": [
+      [
+        "SOURCE_NAME"
+      ]
+    ]
+  },
+  "foreign_keys": {
+    "app_setting_t": [
+      [
+        "USER_ID",
+        "user_t",
+        "USER_ID"
+      ]
+    ],
+    "audit_log_t": [],
+    "batch_t": [
+      [
+        "POND_ID",
+        "pond_t",
+        "POND_ID"
+      ],
+      [
+        "SPECIES_ID",
+        "fish_species_t",
+        "SPECIES_ID"
+      ]
+    ],
+    "device_setting_t": [
+      [
+        "DEVICE_ID",
+        "device_t",
+        "DEVICE_ID"
+      ]
+    ],
+    "device_t": [
+      [
+        "POND_ID",
+        "pond_t",
+        "POND_ID"
+      ],
+      [
+        "USER_ID",
+        "user_t",
+        "USER_ID"
+      ]
+    ],
+    "farm_t": [
+      [
+        "USER_ID",
+        "user_t",
+        "USER_ID"
+      ]
+    ],
+    "feedback_t": [
+      [
+        "FARM_ID",
+        "farm_t",
+        "FARM_ID"
+      ],
+      [
+        "VISIT_ID",
+        "visitor_log_t",
+        "VISIT_ID"
+      ]
+    ],
+    "fish_report_t": [
+      [
+        "POND_ID",
+        "pond_t",
+        "POND_ID"
+      ]
+    ],
+    "fish_species_t": [],
+    "fish_t": [
+      [
+        "POND_ID",
+        "pond_t",
+        "POND_ID"
+      ],
+      [
+        "SPECIES_ID",
+        "fish_species_t",
+        "SPECIES_ID"
+      ],
+      [
+        "SUPPLIER_ID",
+        "user_t",
+        "USER_ID"
+      ]
+    ],
+    "housekeeping_t": [
+      [
+        "ASSIGNED_BY",
+        "staff_t",
+        "STAFF_ID"
+      ],
+      [
+        "ASSIGNED_TO",
+        "staff_t",
+        "STAFF_ID"
+      ],
+      [
+        "COMPLETED_BY",
+        "staff_t",
+        "STAFF_ID"
+      ],
+      [
+        "FARM_ID",
+        "farm_t",
+        "FARM_ID"
+      ],
+      [
+        "JOB_ID",
+        "job_t",
+        "JOB_ID"
+      ],
+      [
+        "POND_ID",
+        "pond_t",
+        "POND_ID"
+      ],
+      [
+        "VERIFIED_BY",
+        "staff_t",
+        "STAFF_ID"
+      ]
+    ],
+    "job_t": [],
+    "login_log_t": [
+      [
+        "LOGIN_ID",
+        "login_t",
+        "LOGIN_ID"
+      ]
+    ],
+    "login_role_t": [],
+    "login_t": [
+      [
+        "ROLE_ID",
+        "login_role_t",
+        "ROLE_ID"
+      ]
+    ],
+    "medical_record_t": [
+      [
+        "POND_ID",
+        "pond_t",
+        "POND_ID"
+      ]
+    ],
+    "pond_lease_t": [
+      [
+        "POND_ID",
+        "pond_t",
+        "POND_ID"
+      ]
+    ],
+    "pond_public_permit_t": [
+      [
+        "POND_ID",
+        "pond_t",
+        "POND_ID"
+      ]
+    ],
+    "pond_t": [
+      [
+        "FARM_ID",
+        "farm_t",
+        "FARM_ID"
+      ]
+    ],
+    "pond_water_source_t": [],
+    "sensor_alert_t": [
+      [
+        "SENSOR_ID",
+        "sensor_ref_t",
+        "SENSOR_ID"
+      ]
+    ],
+    "sensor_archive_t": [],
+    "sensor_area_t": [],
+    "sensor_incident_t": [
+      [
+        "ALERT_ID",
+        "sensor_alert_t",
+        "ALERT_ID"
+      ],
+      [
+        "SENSOR_ID",
+        "sensor_ref_t",
+        "SENSOR_ID"
+      ]
+    ],
+    "sensor_realtime_t": [
+      [
+        "SENSOR_ID",
+        "sensor_ref_t",
+        "SENSOR_ID"
+      ]
+    ],
+    "sensor_ref_t": [
+      [
+        "SENSOR_AREA_ID",
+        "sensor_area_t",
+        "AREA_ID"
+      ],
+      [
+        "DEVICE_ID",
+        "device_t",
+        "DEVICE_ID"
+      ],
+      [
+        "SENSOR_TYPE_ID",
+        "sensor_type_t",
+        "SENSOR_TYPE_ID"
+      ]
+    ],
+    "sensor_type_t": [],
+    "staff_t": [
+      [
+        "FARM_ID",
+        "farm_t",
+        "FARM_ID"
+      ],
+      [
+        "LOGIN_ID",
+        "login_t",
+        "LOGIN_ID"
+      ],
+      [
+        "SUPERVISOR_ID",
+        "staff_t",
+        "STAFF_ID"
+      ]
+    ],
+    "system_log_t": [],
+    "user_t": [
+      [
+        "LOGIN_ID",
+        "login_t",
+        "LOGIN_ID"
+      ]
+    ],
+    "visitor_log_t": [
+      [
+        "FARM_ID",
+        "farm_t",
+        "FARM_ID"
+      ],
+      [
+        "HOST_STAFF_ID",
+        "staff_t",
+        "STAFF_ID"
+      ]
+    ],
+    "water_source_t": []
+  }
+}

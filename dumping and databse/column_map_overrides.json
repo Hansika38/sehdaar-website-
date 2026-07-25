@@ -1,0 +1,10 @@
+{
+  "FISH_T": {
+    "size_at_intro_cm": "SIZE_AT_INTRO_CM",
+    "weight_at_intro_g": "WEIGHT_AT_INTRO_G"
+  },
+  "POND_T": {
+    "pondtyp": "POND_TYPE"
+  },
+  "SENSOR_REALTIME_T": {}
+}

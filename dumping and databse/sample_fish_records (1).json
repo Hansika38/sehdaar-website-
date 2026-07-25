@@ -1,0 +1,36 @@
+[
+  {
+    "POND_ID": 1,
+    "SPECIES_ID": 1,
+    "SUPPLIER_ID": 2,
+    "TAG_ID": "TAG-001-2024",
+    "PLACE_OF_INTRODUCTION": "Kerala State Hatchery, Thrissur",
+    "DATE_OF_BIRTH": "2024-01-15",
+    "DATE_OF_INTRODUCTION": "2024-03-01",
+    "ENTRY_DATETIME": "2024-03-01 08:30:00",
+    "GENDER": "UNKNOWN",
+    "CURRENT_STATUS": "ALIVE"
+  },
+  {
+    "POND_ID": 1,
+    "SPECIES_ID": 1,
+    "SUPPLIER_ID": 2,
+    "TAG_ID": "TAG-002-2024",
+    "PLACE_OF_INTRODUCTION": "Kerala State Hatchery, Thrissur",
+    "DATE_OF_BIRTH": "2024-01-15",
+    "DATE_OF_INTRODUCTION": "2024-03-01",
+    "ENTRY_DATETIME": "2024-03-01 09:00:00",
+    "GENDER": "MALE",
+    "CURRENT_STATUS": "ALIVE"
+  },
+  {
+    "POND_ID": 2,
+    "SPECIES_ID": 1,
+    "TAG_ID": "TAG-003-2024",
+    "PLACE_OF_INTRODUCTION": "Andhra Pradesh Hatchery",
+    "DATE_OF_INTRODUCTION": "2024-03-05",
+    "ENTRY_DATETIME": "2024-03-05 07:45:00",
+    "GENDER": "FEMALE",
+    "CURRENT_STATUS": "ALIVE"
+  }
+]

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ponds | SEHDAAR LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="ponds.title">Pond Management</h1>
+          </div>
+          <button class="btn btn-accent" onclick="openAddPondModal()" data-i18n="ponds.add">+ Add Pond</button>
+        </div>
+
+        <div class="stat-cards">
+          <div class="stat-card stat-card-accent">
+            <span class="stat-card-label" data-i18n="dash.total_ponds">Total Ponds</span>
+            <span class="stat-card-value" id="totalPondsCount">6</span>
+          </div>
+          <div class="stat-card stat-card-success">
+            <span class="stat-card-label">Private Ponds</span>
+            <span class="stat-card-value" id="privatePondsCount">5</span>
+          </div>
+          <div class="stat-card stat-card-accent">
+            <span class="stat-card-label">Public Ponds</span>
+            <span class="stat-card-value" id="publicPondsCount">1</span>
+          </div>
+          <div class="stat-card stat-card-success">
+            <span class="stat-card-label" data-i18n="dash.active_fish">Active Fish / Fish Weight</span>
+            <span class="stat-card-value">12,450</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="filters-bar">
+              <input type="text" class="filter-input" id="pondSearch" onkeyup="filterTable('pondSearch', 'pondTable')" data-i18n-placeholder="btn.search" placeholder="Search...">
+              <select class="filter-select" id="farmFilter" onchange="filterTable('farmFilter', 'pondTable')">
+                <option value="" data-i18n="label.all">All Farms</option>
+                <option value="Green Valley Farm">Green Valley Farm</option>
+                <option value="Sunrise Aqua">Sunrise Aqua</option>
+                <option value="River Bend Farm">River Bend Farm</option>
+              </select>
+              <select class="filter-select" id="typeFilter" onchange="filterTable('typeFilter', 'pondTable')">
+                <option value="" data-i18n="label.all">All Types</option>
+                <option value="PRIVATE">Private</option>
+                <option value="PUBLIC">Public</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body card-body-flush">
+            <div class="table-wrap">
+              <table class="data-table" id="pondTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="ponds.pond_name">Pond Name</th>
+                    <th data-i18n="ponds.farm">Farm</th>
+                    <th data-i18n="ponds.area">Area (Acres)</th>
+                    <th data-i18n="ponds.depth">Depth (m)</th>
+                    <th data-i18n="ponds.water_source">Water Source</th>
+                    <th data-i18n="ponds.pond_type">Pond Type</th>
+                    <th data-i18n="ponds.ownership">Ownership</th>
+                    <th data-i18n="ponds.fish_count">Fish Count</th>
+                    <th data-i18n="label.status">Status</th>
+                    <th data-i18n="label.actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Pond A</strong></td>
+                    <td class="p-farm">Green Valley Farm</td>
+                    <td class="p-area">2.5</td>
+                    <td class="p-depth">1.8</td>
+                    <td class="p-source">RIVER, CANAL</td>
+                    <td class="p-type"><span class="badge badge-success">PRIVATE</span></td>
+                    <td class="p-owner">OWNED</td>
+                    <td>3,200</td>
+                    <td><span class="badge badge-success" data-i18n="label.active">Active</span></td>
+                    <td>
+                      <div style="display:flex; gap:8px;">
+                        <button class="btn btn-outline btn-sm" onclick="editPond(this)" data-i18n="btn.edit">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deletePond(this)" data-i18n="btn.delete">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Pond B</strong></td>
+                    <td class="p-farm">Green Valley Farm</td>
+                    <td class="p-area">3.0</td>
+                    <td class="p-depth">2.0</td>
+                    <td class="p-source">BOREHOLE</td>
+                    <td class="p-type"><span class="badge badge-success">PRIVATE</span></td>
+                    <td class="p-owner">LEASED</td>
+                    <td>2,800</td>
+                    <td><span class="badge badge-success" data-i18n="label.active">Active</span></td>
+                    <td>
+                      <div style="display:flex; gap:8px;">
+                        <button class="btn btn-outline btn-sm" onclick="editPond(this)" data-i18n="btn.edit">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deletePond(this)" data-i18n="btn.delete">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Hatchery 1</strong></td>
+                    <td class="p-farm">Sunrise Aqua</td>
+                    <td class="p-area">0.8</td>
+                    <td class="p-depth">1.2</td>
+                    <td class="p-source">RECYCLED, BOREHOLE</td>
+                    <td class="p-type"><span class="badge badge-success">PRIVATE</span></td>
+                    <td class="p-owner">OWNED</td>
+                    <td>4,500</td>
+                    <td><span class="badge badge-success" data-i18n="label.active">Active</span></td>
+                    <td>
+                      <div style="display:flex; gap:8px;">
+                        <button class="btn btn-outline btn-sm" onclick="editPond(this)" data-i18n="btn.edit">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deletePond(this)" data-i18n="btn.delete">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>North Pond</strong></td>
+                    <td class="p-farm">Sunrise Aqua</td>
+                    <td class="p-area">4.5</td>
+                    <td class="p-depth">2.2</td>
+                    <td class="p-source">RIVER, BOREHOLE</td>
+                    <td class="p-type"><span class="badge badge-success">PRIVATE</span></td>
+                    <td class="p-owner">LEASED</td>
+                    <td>1,950</td>
+                    <td><span class="badge badge-success" data-i18n="label.active">Active</span></td>
+                    <td>
+                      <div style="display:flex; gap:8px;">
+                        <button class="btn btn-outline btn-sm" onclick="editPond(this)" data-i18n="btn.edit">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deletePond(this)" data-i18n="btn.delete">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Nursery 1</strong></td>
+                    <td class="p-farm">River Bend Farm</td>
+                    <td class="p-area">0.5</td>
+                    <td class="p-depth">1.0</td>
+                    <td class="p-source">BOREHOLE</td>
+                    <td class="p-type"><span class="badge badge-success">PRIVATE</span></td>
+                    <td class="p-owner">OWNED</td>
+                    <td>0</td>
+                    <td><span class="badge badge-success" data-i18n="label.active">Active</span></td>
+                    <td>
+                      <div style="display:flex; gap:8px;">
+                        <button class="btn btn-outline btn-sm" onclick="editPond(this)" data-i18n="btn.edit">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deletePond(this)" data-i18n="btn.delete">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>South Shared Pond</strong></td>
+                    <td class="p-farm">River Bend Farm</td>
+                    <td class="p-area">5.0</td>
+                    <td class="p-depth">2.5</td>
+                    <td class="p-source">CANAL, RAINWATER</td>
+                    <td class="p-type"><span class="badge badge-accent">PUBLIC</span></td>
+                    <td class="p-owner">PUBLIC</td>
+                    <td>0</td>
+                    <td><span class="badge badge-success" data-i18n="label.active">Active</span></td>
+                    <td>
+                      <div style="display:flex; gap:8px;">
+                        <button class="btn btn-outline btn-sm" onclick="editPond(this)" data-i18n="btn.edit">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deletePond(this)" data-i18n="btn.delete">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            
+            <div class="pagination">
+              <span class="pagination-info" id="pondPaginationInfo">Showing 1-6 of 6 entries</span>
+              <div class="pagination-btns">
+                <button class="pg-btn active">1</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Pond Modal -->
+  <div class="modal-overlay" id="pondModal">
+    <div class="modal" style="max-width: 580px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="pondModalTitle">Add New Pond</h3>
+        <button class="modal-close" onclick="closeModal('pondModal')">&times;</button>
+      </div>
+      <form id="pondForm" onsubmit="savePond(event)">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="ponds.pond_name">Pond Name</label>
+              <input type="text" class="form-input" id="pondName" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="ponds.farm">Farm</label>
+              <select class="form-select" id="pondFarm" required>
+                <option value="Green Valley Farm">Green Valley Farm</option>
+                <option value="Sunrise Aqua">Sunrise Aqua</option>
+                <option value="River Bend Farm">River Bend Farm</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="ponds.area">Area (Acres)</label>
+              <input type="number" step="0.1" class="form-input" id="pondArea" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="ponds.depth">Depth (m)</label>
+              <input type="number" step="0.1" class="form-input" id="pondDepth" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" data-i18n="ponds.water_source">Water Source</label>
+            <input type="text" class="form-input" id="pondSource" required placeholder="e.g. RIVER, BOREHOLE">
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="ponds.pond_type">Pond Type</label>
+              <select class="form-select" id="pondType" required>
+                <option value="PRIVATE">Private</option>
+                <option value="PUBLIC">Public</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="ponds.ownership">Ownership</label>
+              <select class="form-select" id="pondOwnership" required>
+                <option value="OWNED">Owned</option>
+                <option value="LEASED">Leased</option>
+                <option value="PUBLIC">Public</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('pondModal')" data-i18n="btn.cancel">Cancel</button>
+          <button type="submit" class="btn btn-accent" data-i18n="btn.save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    let activeEditingRow = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initDashboard('ponds', [
+        { href: 'dashboard.html', key: 'nav.dashboard', text: 'Dashboard' },
+        { href: '#', key: 'nav.ponds', text: 'Ponds' }
+      ]);
+    });
+
+    function openAddPondModal() {
+      activeEditingRow = null;
+      document.getElementById('pondForm').reset();
+      document.getElementById('pondModalTitle').innerText = 'Add New Pond';
+      openModal('pondModal');
+    }
+
+    function editPond(btn) {
+      activeEditingRow = btn.closest('tr');
+      const cells = activeEditingRow.cells;
+      
+      document.getElementById('pondModalTitle').innerText = 'Edit Pond';
+      document.getElementById('pondName').value = cells[0].textContent.trim();
+      document.getElementById('pondFarm').value = activeEditingRow.querySelector('.p-farm').textContent.trim();
+      document.getElementById('pondArea').value = parseFloat(activeEditingRow.querySelector('.p-area').textContent.trim());
+      document.getElementById('pondDepth').value = parseFloat(activeEditingRow.querySelector('.p-depth').textContent.trim());
+      document.getElementById('pondSource').value = activeEditingRow.querySelector('.p-source').textContent.trim();
+      document.getElementById('pondType').value = activeEditingRow.querySelector('.p-type').textContent.trim();
+      document.getElementById('pondOwnership').value = activeEditingRow.querySelector('.p-owner').textContent.trim();
+      
+      openModal('pondModal');
+    }
+
+    function deletePond(btn) {
+      if (confirm('Are you sure you want to delete this pond?')) {
+        const row = btn.closest('tr');
+        row.remove();
+        updateCounters();
+      }
+    }
+
+    function savePond(e) {
+      e.preventDefault();
+      const name = document.getElementById('pondName').value;
+      const farm = document.getElementById('pondFarm').value;
+      const area = parseFloat(document.getElementById('pondArea').value).toFixed(1);
+      const depth = parseFloat(document.getElementById('pondDepth').value).toFixed(1);
+      const source = document.getElementById('pondSource').value;
+      const type = document.getElementById('pondType').value;
+      const owner = document.getElementById('pondOwnership').value;
+
+      if (activeEditingRow) {
+        activeEditingRow.cells[0].innerHTML = `<strong>${name}</strong>`;
+        activeEditingRow.querySelector('.p-farm').textContent = farm;
+        activeEditingRow.querySelector('.p-area').textContent = area;
+        activeEditingRow.querySelector('.p-depth').textContent = depth;
+        activeEditingRow.querySelector('.p-source').textContent = source;
+        activeEditingRow.querySelector('.p-type').innerHTML = `<span class="badge ${type === 'PRIVATE' ? 'badge-success' : 'badge-accent'}">${type}</span>`;
+        activeEditingRow.querySelector('.p-owner').textContent = owner;
+      } else {
+        const tbody = document.querySelector('#pondTable tbody');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${name}</strong></td>
+          <td class="p-farm">${farm}</td>
+          <td class="p-area">${area}</td>
+          <td class="p-depth">${depth}</td>
+          <td class="p-source">${source}</td>
+          <td class="p-type"><span class="badge ${type === 'PRIVATE' ? 'badge-success' : 'badge-accent'}">${type}</span></td>
+          <td class="p-owner">${owner}</td>
+          <td>0</td>
+          <td><span class="badge badge-success" data-i18n="label.active">Active</span></td>
+          <td>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-outline btn-sm" onclick="editPond(this)" data-i18n="btn.edit">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deletePond(this)" data-i18n="btn.delete">Delete</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      closeModal('pondModal');
+      updateCounters();
+      if (typeof i18n !== 'undefined') i18n.applyAll();
+    }
+
+    function updateCounters() {
+      const rows = document.querySelectorAll('#pondTable tbody tr');
+      document.getElementById('totalPondsCount').innerText = rows.length;
+      
+      let privateCount = 0;
+      let publicCount = 0;
+      
+      rows.forEach(r => {
+        const tVal = r.querySelector('.p-type').textContent.trim();
+        if (tVal === 'PRIVATE') privateCount++;
+        else if (tVal === 'PUBLIC') publicCount++;
+      });
+      
+      document.getElementById('privatePondsCount').innerText = privateCount;
+      document.getElementById('publicPondsCount').innerText = publicCount;
+      document.getElementById('pondPaginationInfo').innerText = `Showing 1-${rows.length} of ${rows.length} entries`;
+    }
+  </script>
+</body>
+</html>
