@@ -48,7 +48,7 @@
               <a href="#" class="auth-forgot" onclick="sendOtp('email')" data-i18n="login.resend_otp">Resend OTP</a>
             </div>
           </div>
-          <button class="auth-submit" id="verifyOtpBtn" style="display: none; margin-top: 16px;" type="button" onclick="performLogin('email')" data-i18n="login.verify_otp">Verify OTP & Sign In</button>
+          <button class="auth-submit" id="verifyOtpBtn" style="display: none;" type="button" onclick="performLogin('otp')" data-i18n="login.verify_otp">Verify OTP & Sign In</button>
         </div>
 
         <!-- Phone & OTP Form -->
@@ -64,7 +64,7 @@
             <label class="form-label" data-i18n="login.otp_label">Enter 6-Digit OTP</label>
             <input type="text" id="otpInputPhone" class="form-input" placeholder="Enter 6-Digit OTP">
           </div>
-          <button class="auth-submit" id="verifyOtpBtnPhone" style="display: none; margin-top: 16px;" type="button" onclick="performLogin('phone')" data-i18n="login.verify_otp">Verify OTP & Sign In</button>
+          <button class="auth-submit" id="verifyOtpBtnPhone" style="display: none;" type="button" onclick="performLogin('otp_phone')" data-i18n="login.verify_otp">Verify OTP & Sign In</button>
         </div>
 
         <div class="auth-divider"></div>
@@ -120,11 +120,6 @@
         return;
       }
 
-      // Reveal OTP input & Verify button
-      if (groupEl) groupEl.style.display = 'block';
-      if (btnEl) btnEl.style.display = 'block';
-      if (inputEl) inputEl.value = '123456';
-
       try {
         const response = await fetch(`${API_BASE_URL}/send-otp`, {
           method: 'POST',
@@ -133,26 +128,35 @@
         });
 
         const data = await response.json();
+
         if (response.ok) {
-          alert(data.message || 'OTP sent successfully!');
-          return;
+          if (groupEl) groupEl.style.display = 'block';
+          if (btnEl) btnEl.style.display = 'block';
+
+          let msg = data.message || 'OTP sent successfully!';
+          if (data.debugOtp) {
+            msg += `\n\n(Test OTP Code: ${data.debugOtp})`;
+            if (inputEl) inputEl.value = data.debugOtp;
+          }
+          alert(msg);
+        } else {
+          alert('Error: ' + (data.error || 'Failed to send OTP'));
         }
       } catch (err) {
-        console.warn('Backend server offline, using frontend demo mode:', err);
+        console.error('API Error:', err);
+        alert('Cannot connect to backend server at http://localhost:5000.\nPlease make sure "npm start" is running in backend folder.');
       }
-
-      alert(`OTP sent successfully to ${identifier}!\n\n(Demo OTP Code: 123456)`);
     }
 
     async function performLogin(type) {
       let identifier = '';
       let otpCode = '';
 
-      if (type === 'phone') {
+      if (type === 'otp_phone') {
         identifier = document.getElementById('phoneInput').value.trim();
         otpCode = document.getElementById('otpInputPhone').value.trim();
       } else {
-        identifier = document.getElementById('emailInput').value.trim();
+        identifier = document.getElementById('emailInput').value.trim() || document.getElementById('phoneInput').value.trim();
         otpCode = document.getElementById('otpInput').value.trim();
       }
 
@@ -169,23 +173,47 @@
         });
 
         const data = await response.json();
+
         if (response.ok && data.token) {
+          // Store session
           localStorage.setItem('authToken', data.token);
           localStorage.setItem('userRole', data.user.role);
           localStorage.setItem('userName', data.user.name);
-          alert(`Welcome back, ${data.user.name}!`);
-          window.location.href = 'dashboard.html';
-          return;
+
+          alert(`Welcome back, ${data.user.name}! Logged in as [${data.user.role}]`);
+
+          // Redirect based on Permission Role
+          if (data.user.role === 'COMPANY_ADMIN') {
+            window.location.href = 'dashboard-company.html';
+          } else if (data.user.role === 'SUPER_ADMIN') {
+            window.location.href = 'dashboard.html';
+          } else if (data.user.role === 'FARMER') {
+            window.location.href = 'dashboard-farms.html';
+          } else {
+            window.location.href = 'dashboard.html';
+          }
+        } else {
+          alert('Login Failed: ' + (data.error || 'Invalid OTP code'));
         }
       } catch (err) {
-        console.warn('Backend server offline, proceeding to dashboard demo mode:', err);
+        console.error('Verify API Error:', err);
+        alert('Error connecting to backend server at http://localhost:5000.');
       }
-
-      // Demo Fallback login
-      localStorage.setItem('userName', identifier || 'Farm Manager');
-      localStorage.setItem('userRole', 'SUPER_ADMIN');
-      alert('Login Successful! Redirecting to Dashboard...');
-      window.location.href = 'dashboard.html';
+    }
+            } else {
+              window.location.href = 'dashboard.html';
+            }
+          } else {
+            alert('Login Failed: ' + (data.error || 'Invalid OTP code'));
+          }
+        } catch (err) {
+          console.error('Verify API Error:', err);
+          alert('Error connecting to backend server at http://localhost:5000.');
+        }
+      } else {
+        // Direct simulation / fallback
+        window.location.href = 'dashboard.html';
+      }
     }
 
     // Initialize translations
