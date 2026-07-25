@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports & Growth Tracking | Sehdaar LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+  <style>
+    .clickable-row { cursor: pointer; transition: background 0.15s ease; }
+    .clickable-row:hover { background: #F1F5F9 !important; }
+  </style>
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="nav.reports">Reports & Analytics</h1>
+            <p style="color:var(--text-secondary); margin-top:4px;">Click any farm, pond, or species row to open direct detailed telemetry & growth records.</p>
+          </div>
+          <div style="display:flex; gap:12px; align-items:center;">
+            <select class="filter-select-lang" id="reportLangSelect" onchange="i18n.setLang(this.value)" style="padding:6px 12px; border-radius:6px; border:1px solid var(--border); background:#FFF;">
+            </select>
+            <button class="btn btn-outline" onclick="alert('CSV Report Downloaded! (Simulated)')" data-i18n="btn.export">📥 Export CSV Report</button>
+          </div>
+        </div>
+
+        <!-- 3 Core Report Tabs -->
+        <div class="tabs" data-tab-group="reportTabs">
+          <button class="tab active" data-tab="farm" onclick="switchTab('reportTabs', 'farm')">🚜 Farm-wise Reports</button>
+          <button class="tab" data-tab="pond" onclick="switchTab('reportTabs', 'pond')">🌊 Pond-wise Reports</button>
+          <button class="tab" data-tab="species" onclick="switchTab('reportTabs', 'species')">🐟 Species-wise Reports</button>
+        </div>
+
+        <!-- 1. FARM-WISE REPORTS TAB -->
+        <div class="tab-content active" id="tab-farm" data-tab-content="reportTabs">
+          <div class="card mb-24">
+            <div class="card-header">
+              <h2 class="card-title">🚜 Farm-wise Weekly Mortality & Biomass Comparison Graph</h2>
+            </div>
+            <div class="card-body">
+              <div id="chartFarmMortality"></div>
+            </div>
+          </div>
+
+          <div class="card mb-24">
+            <div class="card-header mb-12">
+              <h2 class="card-title">🚜 Farm-wise Summary Table (Click any row to open farm details)</h2>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Farm Name</th>
+                      <th>Total Ponds</th>
+                      <th>Active Fish / Weight</th>
+                      <th>Total Area (Acres)</th>
+                      <th>Weekly Mortality</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="clickable-row" onclick="openDetailModal('Green Valley Farm', '8 Ponds', '6,000 Fish / 9.2 Tons', '20.5 Acres', '35 Fish', 'Active')">
+                      <td><strong style="color:var(--accent-gold); text-decoration:underline;">Green Valley Farm</strong></td>
+                      <td>8 Ponds</td>
+                      <td>6,000 Fish / 9.2 Tons</td>
+                      <td>20.5 Acres</td>
+                      <td>35 Fish</td>
+                      <td><span class="badge badge-success">Active</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="openDetailModal('Sunrise Aqua', '5 Ponds', '5,700 Fish / 8.5 Tons', '15.0 Acres', '22 Fish', 'Active')">
+                      <td><strong style="color:var(--accent-gold); text-decoration:underline;">Sunrise Aqua</strong></td>
+                      <td>5 Ponds</td>
+                      <td>5,700 Fish / 8.5 Tons</td>
+                      <td>15.0 Acres</td>
+                      <td>22 Fish</td>
+                      <td><span class="badge badge-success">Active</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="openDetailModal('River Bend Farm', '2 Ponds', '750 Fish / 1.1 Tons', '10.0 Acres', '5 Fish', 'Active')">
+                      <td><strong style="color:var(--accent-gold); text-decoration:underline;">River Bend Farm</strong></td>
+                      <td>2 Ponds</td>
+                      <td>750 Fish / 1.1 Tons</td>
+                      <td>10.0 Acres</td>
+                      <td>5 Fish</td>
+                      <td><span class="badge badge-success">Active</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="openDetailModal('Partner Farm D', '4 Ponds', '4,200 Fish / 6.3 Tons', '12.0 Acres', '14 Fish', 'Active')">
+                      <td><strong style="color:var(--accent-gold); text-decoration:underline;">Partner Farm D</strong></td>
+                      <td>4 Ponds</td>
+                      <td>4,200 Fish / 6.3 Tons</td>
+                      <td>12.0 Acres</td>
+                      <td>14 Fish</td>
+                      <td><span class="badge badge-success">Active</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. POND-WISE REPORTS TAB -->
+        <div class="tab-content" id="tab-pond" data-tab-content="reportTabs">
+          <div class="card mb-24">
+            <div class="card-header">
+              <h2 class="card-title">🌊 Pond-wise Water Quality & Mortality Multi-Line Graph</h2>
+            </div>
+            <div class="card-body">
+              <div id="chartPondMortality"></div>
+            </div>
+          </div>
+
+          <div class="card mb-24">
+            <div class="card-header mb-12" style="flex-direction:column; align-items:stretch; gap:12px;">
+              <h2 class="card-title">🌊 Pond-wise Breakdown (Click row to inspect pond telemetry)</h2>
+              <div class="filters-bar" style="flex-wrap:wrap; gap:12px;">
+                <input type="text" class="filter-input" id="searchPond" placeholder="🔍 Search Pond or Farm..." onkeyup="filterTable('searchPond', 'pondReportTable')">
+                <select class="filter-select" id="pondFilter" onchange="filterPondTable()">
+                  <option value="all">All Ponds (5 Ponds)</option>
+                  <option value="Pond A">Pond A (Green Valley)</option>
+                  <option value="Pond B">Pond B (Sunrise Aqua)</option>
+                  <option value="Hatchery 1">Hatchery 1 (River Bend)</option>
+                  <option value="North Pond">North Pond (Partner D)</option>
+                  <option value="Basin Pond 2">Basin Pond 2 (Green Valley)</option>
+                </select>
+              </div>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table" id="pondReportTable">
+                  <thead>
+                    <tr>
+                      <th>Pond Name</th>
+                      <th>Farm Location</th>
+                      <th>Primary Fish Species</th>
+                      <th>Active Fish / Weight</th>
+                      <th>Avg Weight (g)</th>
+                      <th>Avg Size (cm)</th>
+                      <th>Weekly Mortality</th>
+                      <th>Telemetry Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="clickable-row" onclick="openDetailModal('Pond A (Rohu Nursery)', 'Green Valley Farm', '3,200 Fish / 4.9 Tons', 'Rohu', '20 Fish', 'Normal')">
+                      <td><strong style="color:var(--accent-gold); text-decoration:underline;">Pond A (Rohu Nursery)</strong></td>
+                      <td>Green Valley Farm</td>
+                      <td>Rohu (<em>Labeo rohita</em>)</td>
+                      <td>3,200 Fish / 4.9 Tons</td>
+                      <td>350.2 g</td>
+                      <td>22.4 cm</td>
+                      <td>20 Fish</td>
+                      <td><span class="badge badge-success">Normal</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="openDetailModal('Pond B (Catla Grow-out)', 'Sunrise Aqua', '2,800 Fish / 4.3 Tons', 'Katla', '15 Fish', 'Normal')">
+                      <td><strong style="color:var(--accent-gold); text-decoration:underline;">Pond B (Catla Grow-out)</strong></td>
+                      <td>Sunrise Aqua</td>
+                      <td>Katla / Catla</td>
+                      <td>2,800 Fish / 4.3 Tons</td>
+                      <td>420.5 g</td>
+                      <td>26.1 cm</td>
+                      <td>15 Fish</td>
+                      <td><span class="badge badge-success">Normal</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="openDetailModal('Hatchery 1 (Spawn Tank)', 'River Bend Farm', '4,500 Fish / 0.8 Tons', 'Grass Carp', '5 Fish', 'Warning')">
+                      <td><strong style="color:var(--accent-gold); text-decoration:underline;">Hatchery 1 (Spawn Tank)</strong></td>
+                      <td>River Bend Farm</td>
+                      <td>Grass Carp</td>
+                      <td>4,500 Fish / 0.8 Tons</td>
+                      <td>45.8 g</td>
+                      <td>6.2 cm</td>
+                      <td>5 Fish</td>
+                      <td><span class="badge badge-warning">Warning</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="openDetailModal('North Pond (Mrigal)', 'Partner Farm D', '2,100 Fish / 3.1 Tons', 'Mrigal', '8 Fish', 'Normal')">
+                      <td><strong style="color:var(--accent-gold); text-decoration:underline;">North Pond (Mrigal)</strong></td>
+                      <td>Partner Farm D</td>
+                      <td>Mrigal</td>
+                      <td>2,100 Fish / 3.1 Tons</td>
+                      <td>210.8 g</td>
+                      <td>18.5 cm</td>
+                      <td>8 Fish</td>
+                      <td><span class="badge badge-success">Normal</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="openDetailModal('Basin Pond 2 (Common Carp)', 'Green Valley Farm', '2,800 Fish / 4.3 Tons', 'Common Carp', '12 Fish', 'Normal')">
+                      <td><strong style="color:var(--accent-gold); text-decoration:underline;">Basin Pond 2 (Common Carp)</strong></td>
+                      <td>Green Valley Farm</td>
+                      <td>Common Carp</td>
+                      <td>2,800 Fish / 4.3 Tons</td>
+                      <td>510.4 g</td>
+                      <td>30.2 cm</td>
+                      <td>12 Fish</td>
+                      <td><span class="badge badge-success">Normal</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. SPECIES-WISE REPORTS TAB -->
+        <div class="tab-content" id="tab-species" data-tab-content="reportTabs">
+          <div class="card mb-24">
+            <div class="card-header" style="flex-direction:column; align-items:stretch; gap:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2 class="card-title">🐟 Species Growth Performance vs Target Weight Graph</h2>
+                <span class="badge badge-accent">Filtered Dynamically by Farm & Pond</span>
+              </div>
+              <div class="filters-bar" style="flex-wrap:wrap; gap:12px; background:#F8FAFC; padding:10px; border-radius:6px; border:1px solid #E2E8F0;">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <label style="font-weight:600; font-size:0.85rem;">🚜 Farm Filter:</label>
+                  <select class="filter-select" id="sgFarmFilter" onchange="updateSpeciesGraph()">
+                    <option value="all">All Farms (All Species)</option>
+                    <option value="green_valley">Green Valley Farm</option>
+                    <option value="sunrise">Sunrise Aqua</option>
+                    <option value="river_bend">River Bend Farm</option>
+                    <option value="partner_d">Partner Farm D</option>
+                  </select>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <label style="font-weight:600; font-size:0.85rem;">🌊 Pond Filter:</label>
+                  <select class="filter-select" id="sgPondFilter" onchange="updateSpeciesGraph()">
+                    <option value="all">All Ponds</option>
+                    <option value="Pond A">Pond A (Rohu Nursery)</option>
+                    <option value="Pond B">Pond B (Catla Grow-out)</option>
+                    <option value="Hatchery 1">Hatchery 1 (Spawn Tank)</option>
+                    <option value="North Pond">North Pond (Mrigal)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="chartSpeciesGrowth"></div>
+            </div>
+          </div>
+
+          <div class="card mb-24">
+            <div class="card-header mb-12">
+              <h2 class="card-title">🐟 Species-wise Detailed Analytics (Click row for growth curve details)</h2>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table" id="speciesReportTable">
+                  <thead>
+                    <tr>
+                      <th>Fish Species</th>
+                      <th>Pond & Farm Location</th>
+                      <th>Weight (Current / Target)</th>
+                      <th>Growth Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="clickable-row" onclick="openDetailModal('Rohu (Labeo rohita)', 'Pond A - Green Valley Farm', '5,400 Fish', '350.2g vs 340g', 'Optimal')">
+                      <td><strong style="color:var(--accent-gold); text-decoration:underline;">Rohu</strong> (<em>Labeo rohita</em>)</td>
+                      <td>Pond A (Green Valley Farm)</td>
+                      <td><strong>350.2 g</strong> / 340.0 g</td>
+                      <td><span class="badge badge-success">✅ Optimal (+3.0%)</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="openDetailModal('Katla (Catla catla)', 'Pond B - Sunrise Aqua', '4,800 Fish', '420.5g vs 430g', 'Under Target')">
+                      <td><strong style="color:var(--accent-gold); text-decoration:underline;">Katla / Catla</strong> (<em>Catla catla</em>)</td>
+                      <td>Pond B (Sunrise Aqua)</td>
+                      <td><strong>420.5 g</strong> / 430.0 g</td>
+                      <td><span class="badge badge-warning">🟡 Under Target (-2.2%)</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="openDetailModal('Mrigal (Cirrhinus mrigala)', 'North Pond - Partner Farm D', '3,900 Fish', '210.8g vs 210g', 'Optimal')">
+                      <td><strong style="color:var(--accent-gold); text-decoration:underline;">Mrigal</strong> (<em>Cirrhinus mrigala</em>)</td>
+                      <td>North Pond (Partner Farm D)</td>
+                      <td><strong>210.8 g</strong> / 210.0 g</td>
+                      <td><span class="badge badge-success">✅ Optimal (+0.4%)</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="openDetailModal('Grass Carp (Ctenopharyngodon)', 'Hatchery 1 - River Bend Farm', '1,200 Fish', '480.0g vs 450g', 'Fast Gain')">
+                      <td><strong style="color:var(--accent-gold); text-decoration:underline;">Grass Carp</strong> (<em>Ctenopharyngodon</em>)</td>
+                      <td>Hatchery 1 (River Bend Farm)</td>
+                      <td><strong>480.0 g</strong> / 450.0 g</td>
+                      <td><span class="badge badge-success">🟢 Fast Gain (+6.6%)</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="openDetailModal('Common Carp (Cyprinus carpio)', 'Basin Pond 2 - Green Valley', '2,800 Fish', '510.4g vs 500g', 'Optimal')">
+                      <td><strong style="color:var(--accent-gold); text-decoration:underline;">Common Carp</strong> (<em>Cyprinus carpio</em>)</td>
+                      <td>Basin Pond 2 (Green Valley Farm)</td>
+                      <td><strong>510.4 g</strong> / 500.0 g</td>
+                      <td><span class="badge badge-success">✅ Optimal (+2.0%)</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="openDetailModal('Pangasius (Pangasianodon)', 'Pond C - Sunrise Aqua', '3,500 Fish', '620.0g vs 600g', 'High Gain')">
+                      <td><strong style="color:var(--accent-gold); text-decoration:underline;">Pangasius</strong> (<em>Pangasianodon</em>)</td>
+                      <td>Pond C (Sunrise Aqua)</td>
+                      <td><strong>620.0 g</strong> / 600.0 g</td>
+                      <td><span class="badge badge-success">🟢 High Gain (+3.3%)</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Detail Modal -->
+  <div class="modal-overlay" id="reportDetailModal">
+    <div class="modal" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="mTitle">Report Detail View</h3>
+        <button class="modal-close" onclick="closeModal('reportDetailModal')">&times;</button>
+      </div>
+      <div class="modal-body" style="line-height: 1.6;">
+        <p><strong>Entity / Name:</strong> <span id="mName">-</span></p>
+        <p><strong>Location / Sub-group:</strong> <span id="mLoc">-</span></p>
+        <p><strong>Fish Stock / Biomass:</strong> <span id="mStock">-</span></p>
+        <p><strong>Primary Metric:</strong> <span id="mMetric">-</span></p>
+        <p><strong>Mortality / Status:</strong> <span id="mStatus" class="badge badge-success">-</span></p>
+        <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--border);">
+        <h4 style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">📊 Recent Telemetry & Growth Log</h4>
+        <div style="background: #F8FAFC; padding: 12px; border-radius: 6px; font-size: 0.85rem; color: var(--text-secondary);">
+          • 10 AM: Water Temp 27.5°C | Dissolved Oxygen 6.2 mg/L | pH 7.1<br>
+          • 12 PM: Feeding Batch 2 Completed (45 kg Feed Distributed)<br>
+          • 02 PM: Sensor Telemetry Check: Optimal Growth Rate On-Track
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-outline" onclick="closeModal('reportDetailModal')">Close</button>
+        <button class="btn btn-accent" onclick="alert('Report PDF Exported! (Simulated)')">📥 Export Detailed PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initDashboard('reports', [
+        { href: 'dashboard.html', key: 'nav.dashboard', text: 'Dashboard' },
+        { href: '#', key: 'nav.reports', text: 'Reports' }
+      ]);
+
+      // Populate language selector
+      const langSel = document.getElementById('reportLangSelect');
+      if (langSel && typeof INDIAN_LANGS !== 'undefined') {
+        langSel.innerHTML = '';
+        for (let code in INDIAN_LANGS) {
+          let opt = document.createElement('option');
+          opt.value = code;
+          opt.textContent = INDIAN_LANGS[code];
+          langSel.appendChild(opt);
+        }
+        langSel.value = i18n.currentLang;
+      }
+
+      // Render Graph 1
+      renderBarChart('chartFarmMortality', [35, 22, 5, 14], ['Green Valley', 'Sunrise', 'River Bend', 'Partner D'], {
+        height: 160,
+        xLabel: 'FARMS',
+        yLabel: 'MORTALITY (FISH)',
+        color: '#E1870F'
+      });
+
+      // Render Graph 2
+      renderLineChart('chartPondMortality', [
+        { name: 'Pond A (Green Valley)', data: [22, 20, 18, 25, 14, 20], color: '#EF4444' },
+        { name: 'Pond B (Sunrise Aqua)', data: [12, 15, 11, 19, 10, 15], color: '#F59E0B' },
+        { name: 'Hatchery 1 (River Bend)', data: [6, 4, 8, 5, 3, 5], color: '#10B981' },
+        { name: 'North Pond (Partner D)', data: [14, 12, 16, 10, 9, 8], color: '#2563EB' }
+      ], ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4', 'Wk 5', 'Wk 6'], {
+        height: 160,
+        xLabel: 'TIMELINE (WEEKS)',
+        yLabel: 'MORTALITY RATE'
+      });
+
+      // Render Graph 3 (Initial render)
+      updateSpeciesGraph();
+    });
+
+    function updateSpeciesGraph() {
+      const fVal = document.getElementById('sgFarmFilter').value;
+      const pVal = document.getElementById('sgPondFilter').value;
+
+      let labels = ['Rohu', 'Katla', 'Mrigal', 'Grass Carp', 'Common Carp', 'Pangasius'];
+      let currentData = [350, 420, 210, 480, 510, 620];
+      let targetData = [340, 430, 210, 450, 500, 600];
+
+      if (fVal === 'green_valley' || pVal === 'Pond A') {
+        labels = ['Rohu (Pond A)', 'Common Carp (Basin)', 'Mrigal'];
+        currentData = [350, 510, 210];
+        targetData = [340, 500, 210];
+      } else if (fVal === 'sunrise' || pVal === 'Pond B') {
+        labels = ['Katla (Pond B)', 'Pangasius', 'Rohu'];
+        currentData = [420, 620, 350];
+        targetData = [430, 600, 340];
+      } else if (fVal === 'river_bend' || pVal === 'Hatchery 1') {
+        labels = ['Grass Carp (Hatchery 1)'];
+        currentData = [480];
+        targetData = [450];
+      } else if (fVal === 'partner_d' || pVal === 'North Pond') {
+        labels = ['Mrigal (North Pond)', 'Katla'];
+        currentData = [210, 420];
+        targetData = [210, 430];
+      }
+
+      renderGroupedBarChart('chartSpeciesGrowth', [
+        { name: 'Current Weight (g)', data: currentData, color: '#0F172A' },
+        { name: 'Target Weight (g)', data: targetData, color: '#E1870F' }
+      ], labels, {
+        height: 160,
+        xLabel: 'FISH SPECIES',
+        yLabel: 'AVG WEIGHT (G)'
+      });
+    }
+
+    function openDetailModal(name, loc, stock, metric, status, extra) {
+      document.getElementById('mTitle').textContent = 'Detailed Report: ' + name;
+      document.getElementById('mName').textContent = name;
+      document.getElementById('mLoc').textContent = loc;
+      document.getElementById('mStock').textContent = stock;
+      document.getElementById('mMetric').textContent = metric;
+      document.getElementById('mStatus').textContent = status;
+      openModal('reportDetailModal');
+    }
+
+    function filterPondTable() {
+      const val = document.getElementById('pondFilter').value;
+      const trs = document.querySelectorAll('#pondReportTable tbody tr');
+      trs.forEach(tr => {
+        if (val === 'all' || tr.cells[0].textContent.includes(val)) {
+          tr.style.display = '';
+        } else {
+          tr.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

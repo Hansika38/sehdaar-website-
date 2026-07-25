@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | SEHDAAR LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-right" style="position: relative;">
+      <!-- Language Selector in Card Header -->
+      <div style="position: absolute; top: 16px; right: 16px;">
+        <select class="auth-lang-select" id="langSelect" onchange="i18n.setLang(this.value)" style="padding: 4px 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text-primary); font-size: 0.8rem; font-family: var(--font); outline: none; cursor: pointer;">
+          <!-- Options populated dynamically by i18n.js -->
+        </select>
+      </div>
+
+      <div class="auth-box">
+        <!-- Logo and Brand Header inside Card -->
+        <div style="text-align: center; margin-bottom: 24px;">
+          <img src="sehdaar-logo.png" alt="Sehdaar Logo" style="height: 60px; width: auto; max-width: 180px; object-fit: contain; margin: 0 auto 12px; display: block;">
+          <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--accent); letter-spacing: 1.5px; margin: 0;" data-i18n="app.name">SEHDAAR LLP</h1>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 2px 0 0;" data-i18n="app.tagline">Fish Farm Management</p>
+        </div>
+
+        <h2 class="auth-box-title" data-i18n="login.title" style="text-align: center;">Welcome Back</h2>
+        <p class="auth-box-subtitle" data-i18n="login.subtitle" style="text-align: center; margin-bottom: 20px;">Sign in to your fish farm dashboard</p>
+        
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tabEmailBtn" onclick="switchLoginTab('email')" data-i18n="login.tab_email">Email & Password</button>
+          <button class="auth-tab" id="tabOtpBtn" onclick="switchLoginTab('otp')" data-i18n="login.tab_otp">Phone & OTP</button>
+        </div>
+
+        <!-- Email & Password / OTP Form -->
+        <div id="emailForm">
+          <div class="form-group">
+            <label class="form-label" data-i18n="login.email_label">Email Address / Identifier</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="email" id="emailInput" class="form-input" style="flex: 1;" data-i18n-placeholder="login.email_label" placeholder="Email Address or Phone">
+              <button class="btn btn-accent" type="button" onclick="sendOtp('email')" data-i18n="login.send_otp">Get OTP</button>
+            </div>
+          </div>
+          <div class="form-group" id="otpInputGroup" style="display: none;">
+            <label class="form-label" data-i18n="login.otp_label">Enter 6-Digit OTP</label>
+            <input type="text" id="otpInput" class="form-input" data-i18n-placeholder="login.otp_label" placeholder="Enter 6-Digit OTP">
+            <div style="margin-top: 8px; text-align: right;">
+              <a href="#" class="auth-forgot" onclick="sendOtp('email')" data-i18n="login.resend_otp">Resend OTP</a>
+            </div>
+          </div>
+          <button class="auth-submit" id="verifyOtpBtn" style="display: none;" type="button" onclick="performLogin('otp')" data-i18n="login.verify_otp">Verify OTP & Sign In</button>
+        </div>
+
+        <!-- Phone & OTP Form -->
+        <div id="otpForm" style="display: none;">
+          <div class="form-group">
+            <label class="form-label" data-i18n="login.phone_label">Phone Number / Identifier</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="tel" id="phoneInput" class="form-input" style="flex: 1;" data-i18n-placeholder="login.phone_label" placeholder="Phone Number or Email">
+              <button class="btn btn-accent" type="button" onclick="sendOtp('phone')" data-i18n="login.send_otp">Send OTP</button>
+            </div>
+          </div>
+          <div class="form-group" id="otpInputGroupPhone" style="display: none;">
+            <label class="form-label" data-i18n="login.otp_label">Enter 6-Digit OTP</label>
+            <input type="text" id="otpInputPhone" class="form-input" placeholder="Enter 6-Digit OTP">
+          </div>
+          <button class="auth-submit" id="verifyOtpBtnPhone" style="display: none;" type="button" onclick="performLogin('otp_phone')" data-i18n="login.verify_otp">Verify OTP & Sign In</button>
+        </div>
+
+        <div class="auth-divider"></div>
+
+        <div class="auth-footer">
+          <span data-i18n="login.no_account">Don't have an account?</span>
+          <a href="signup.html" data-i18n="login.create">Create Account</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script>
+    const API_BASE_URL = 'http://localhost:5000/api/auth';
+
+    function switchLoginTab(type) {
+      const emailBtn = document.getElementById('tabEmailBtn');
+      const otpBtn = document.getElementById('tabOtpBtn');
+      const emailForm = document.getElementById('emailForm');
+      const otpForm = document.getElementById('otpForm');
+
+      if (type === 'email') {
+        emailBtn.classList.add('active');
+        otpBtn.classList.remove('active');
+        emailForm.style.display = 'block';
+        otpForm.style.display = 'none';
+      } else {
+        emailBtn.classList.remove('active');
+        otpBtn.classList.add('active');
+        emailForm.style.display = 'none';
+        otpForm.style.display = 'block';
+      }
+    }
+
+    async function sendOtp(source) {
+      let identifier = '';
+      let groupEl = document.getElementById('otpInputGroup');
+      let btnEl = document.getElementById('verifyOtpBtn');
+      let inputEl = document.getElementById('otpInput');
+
+      if (source === 'phone') {
+        identifier = document.getElementById('phoneInput').value.trim();
+        groupEl = document.getElementById('otpInputGroupPhone');
+        btnEl = document.getElementById('verifyOtpBtnPhone');
+        inputEl = document.getElementById('otpInputPhone');
+      } else {
+        identifier = document.getElementById('emailInput').value.trim();
+      }
+
+      if (!identifier) {
+        alert('Please enter your Email or Phone Number first!');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/send-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          if (groupEl) groupEl.style.display = 'block';
+          if (btnEl) btnEl.style.display = 'block';
+
+          let msg = data.message || 'OTP sent successfully!';
+          if (data.debugOtp) {
+            msg += `\n\n(Test OTP Code: ${data.debugOtp})`;
+            if (inputEl) inputEl.value = data.debugOtp;
+          }
+          alert(msg);
+        } else {
+          alert('Error: ' + (data.error || 'Failed to send OTP'));
+        }
+      } catch (err) {
+        console.error('API Error:', err);
+        alert('Cannot connect to backend server at http://localhost:5000.\nPlease make sure "npm start" is running in backend folder.');
+      }
+    }
+
+    async function performLogin(type) {
+      let identifier = '';
+      let otpCode = '';
+
+      if (type === 'otp_phone') {
+        identifier = document.getElementById('phoneInput').value.trim();
+        otpCode = document.getElementById('otpInputPhone').value.trim();
+      } else {
+        identifier = document.getElementById('emailInput').value.trim() || document.getElementById('phoneInput').value.trim();
+        otpCode = document.getElementById('otpInput').value.trim();
+      }
+
+      if (!identifier || !otpCode) {
+        alert('Please enter your contact details and the 6-digit OTP code!');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/verify-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, otp: otpCode })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.token) {
+          // Store session
+          localStorage.setItem('authToken', data.token);
+          localStorage.setItem('userRole', data.user.role);
+          localStorage.setItem('userName', data.user.name);
+
+          alert(`Welcome back, ${data.user.name}! Logged in as [${data.user.role}]`);
+
+          // Redirect based on Permission Role
+          if (data.user.role === 'COMPANY_ADMIN') {
+            window.location.href = 'dashboard-company.html';
+          } else if (data.user.role === 'SUPER_ADMIN') {
+            window.location.href = 'dashboard.html';
+          } else if (data.user.role === 'FARMER') {
+            window.location.href = 'dashboard-farms.html';
+          } else {
+            window.location.href = 'dashboard.html';
+          }
+        } else {
+          alert('Login Failed: ' + (data.error || 'Invalid OTP code'));
+        }
+      } catch (err) {
+        console.error('Verify API Error:', err);
+        alert('Error connecting to backend server at http://localhost:5000.');
+      }
+    }
+            } else {
+              window.location.href = 'dashboard.html';
+            }
+          } else {
+            alert('Login Failed: ' + (data.error || 'Invalid OTP code'));
+          }
+        } catch (err) {
+          console.error('Verify API Error:', err);
+          alert('Error connecting to backend server at http://localhost:5000.');
+        }
+      } else {
+        // Direct simulation / fallback
+        window.location.href = 'dashboard.html';
+      }
+    }
+
+    // Initialize translations
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedLang = localStorage.getItem('sehdaar_lang') || 'en';
+      const langSelect = document.getElementById('langSelect');
+      if (langSelect) langSelect.value = savedLang;
+      if (window.i18n) i18n.setLang(savedLang);
+    });
+  </script>
+</body>
+</html>

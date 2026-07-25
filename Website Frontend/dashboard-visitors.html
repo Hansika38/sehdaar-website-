@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visitors & Feedback | SEHDAAR LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="visitors.title">Visitors & Feedback</h1>
+          </div>
+          <button class="btn btn-accent" onclick="openAddVisitorModal()" data-i18n="visitors.add">+ Add Visitor</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs" data-tab-group="visitorTabs">
+          <button class="tab active" data-tab="log" onclick="switchTab('visitorTabs', 'log')">Visitor Log (VISITOR_LOG_T)</button>
+          <button class="tab" data-tab="feedback" onclick="switchTab('visitorTabs', 'feedback')">Feedback & Notes (FEEDBACK_T)</button>
+        </div>
+
+        <!-- Visitor Log Tab Content -->
+        <div class="tab-content active" id="tab-log" data-tab-content="visitorTabs">
+          <div class="stat-cards">
+            <div class="stat-card">
+              <span class="stat-card-label">Total Visits logged</span>
+              <span class="stat-card-value" id="totalVisitsCount">4</span>
+            </div>
+            <div class="stat-card stat-card-accent">
+              <span class="stat-card-label">Visits This Month</span>
+              <span class="stat-card-value">2</span>
+            </div>
+            <div class="stat-card stat-card-success">
+              <span class="stat-card-label">Commercial Audits</span>
+              <span class="stat-card-value" id="commAuditsCount">1</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="filters-bar">
+                <input type="text" class="filter-input" id="visitorSearch" onkeyup="filterTable('visitorSearch', 'visitorTable')" data-i18n-placeholder="btn.search" placeholder="Search...">
+                <select class="filter-select" id="purposeFilter" onchange="filterTable('purposeFilter', 'visitorTable')">
+                  <option value="" data-i18n="label.all">All Purposes</option>
+                  <option value="COMMERCIAL">Commercial</option>
+                  <option value="REGULATORY">Regulatory</option>
+                  <option value="EDUCATION">Education</option>
+                  <option value="INSPECTION">Inspection</option>
+                  <option value="PERSONAL">Personal</option>
+                </select>
+              </div>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table" id="visitorTable">
+                  <thead>
+                    <tr>
+                      <th data-i18n="visitors.visitor_name">Visitor Name</th>
+                      <th data-i18n="visitors.company">Company</th>
+                      <th data-i18n="staff.contact">Contact</th>
+                      <th data-i18n="visitors.purpose">Purpose</th>
+                      <th data-i18n="label.date">Visit Date</th>
+                      <th data-i18n="visitors.time_in">Time In</th>
+                      <th data-i18n="visitors.time_out">Time Out</th>
+                      <th data-i18n="visitors.host">Host Staff</th>
+                      <th data-i18n="label.notes">Notes</th>
+                      <th data-i18n="label.actions">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Dr. Anil Verma</strong></td>
+                      <td class="v-comp">Punjab Fisheries Dept</td>
+                      <td class="v-phone">+91 94160 12345</td>
+                      <td class="v-purp"><span class="badge badge-danger">REGULATORY</span></td>
+                      <td class="v-date">2026-07-12</td>
+                      <td class="v-in">10:00 AM</td>
+                      <td class="v-out">11:30 AM</td>
+                      <td class="v-host">Vikram Singh</td>
+                      <td class="v-notes">Routine health certificate verification</td>
+                      <td>
+                        <div style="display:flex; gap:8px;">
+                          <button class="btn btn-outline btn-sm" onclick="editVisitor(this)" data-i18n="btn.edit">Edit</button>
+                          <button class="btn btn-danger btn-sm" onclick="deleteVisitor(this)" data-i18n="btn.delete">Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Sandeep Dhillon</strong></td>
+                      <td class="v-comp">Dhillon Bio-Feeds</td>
+                      <td class="v-phone">+91 98140 22334</td>
+                      <td class="v-purp"><span class="badge badge-info">COMMERCIAL</span></td>
+                      <td class="v-date">2026-07-10</td>
+                      <td class="v-in">02:15 PM</td>
+                      <td class="v-out">04:00 PM</td>
+                      <td class="v-host">Priya Patel</td>
+                      <td class="v-notes">Discussion on new feed block supplies</td>
+                      <td>
+                        <div style="display:flex; gap:8px;">
+                          <button class="btn btn-outline btn-sm" onclick="editVisitor(this)" data-i18n="btn.edit">Edit</button>
+                          <button class="btn btn-danger btn-sm" onclick="deleteVisitor(this)" data-i18n="btn.delete">Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Prof. Harjit Grewal</strong></td>
+                      <td class="v-comp">PAU Ludhiana</td>
+                      <td class="v-phone">+91 94171 44556</td>
+                      <td class="v-purp"><span class="badge badge-accent">EDUCATION</span></td>
+                      <td class="v-date">2026-07-08</td>
+                      <td class="v-in">11:00 AM</td>
+                      <td class="v-out">02:30 PM</td>
+                      <td class="v-host">Vikram Singh</td>
+                      <td class="v-notes">Student research field visit</td>
+                      <td>
+                        <div style="display:flex; gap:8px;">
+                          <button class="btn btn-outline btn-sm" onclick="editVisitor(this)" data-i18n="btn.edit">Edit</button>
+                          <button class="btn btn-danger btn-sm" onclick="deleteVisitor(this)" data-i18n="btn.delete">Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td><strong>Harpreet Singh</strong></td>
+                      <td class="v-comp">NABARD Auditor</td>
+                      <td class="v-phone">+91 98880 77889</td>
+                      <td class="v-purp"><span class="badge badge-warning">INSPECTION</span></td>
+                      <td class="v-date">2026-07-05</td>
+                      <td class="v-in">09:30 AM</td>
+                      <td class="v-out">12:15 PM</td>
+                      <td class="v-host">Suresh Kumar</td>
+                      <td class="v-notes">Farm subsidy infrastructure verify</td>
+                      <td>
+                        <div style="display:flex; gap:8px;">
+                          <button class="btn btn-outline btn-sm" onclick="editVisitor(this)" data-i18n="btn.edit">Edit</button>
+                          <button class="btn btn-danger btn-sm" onclick="deleteVisitor(this)" data-i18n="btn.delete">Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feedback Tab Content -->
+        <div class="tab-content" id="tab-feedback" data-tab-content="visitorTabs">
+          <div class="card">
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Submitted By</th>
+                      <th data-i18n="label.date">Feedback Date</th>
+                      <th>Visit Reference</th>
+                      <th data-i18n="visitors.feedback_tab">Feedback Note (Free text)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Dr. Anil Verma</strong></td>
+                      <td>2026-07-12</td>
+                      <td>Dr. Anil Verma (Punjab Fisheries Dept)</td>
+                      <td>The water temperature control standards inside Ponds A & B are exceptionally well maintained. Excellent bio-security.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Sandeep Dhillon</strong></td>
+                      <td>2026-07-10</td>
+                      <td>Sandeep Dhillon (Dhillon Bio-Feeds)</td>
+                      <td>Satisfied with the feed conversion ratio (FCR) growth logs. Will dispatch the next batch of test feed blocks on Monday.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Visitor Modal -->
+  <div class="modal-overlay" id="visitorModal">
+    <div class="modal" style="max-width: 580px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="visitorModalTitle">Add New Visitor Entry</h3>
+        <button class="modal-close" onclick="closeModal('visitorModal')">&times;</button>
+      </div>
+      <form id="visitorForm" onsubmit="saveVisitor(event)">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="visitors.visitor_name">Visitor Name</label>
+              <input type="text" class="form-input" id="visName" required placeholder="e.g. Rajesh Singh">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="visitors.company">Company / Department</label>
+              <input type="text" class="form-input" id="visComp" required placeholder="e.g. Fisheries Dept">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="staff.contact">Contact Number</label>
+              <input type="tel" class="form-input" id="visPhone" required placeholder="e.g. +91 XXXXX XXXXX">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="visitors.purpose">Purpose of Visit</label>
+              <select class="form-select" id="visPurp" required>
+                <option value="COMMERCIAL">Commercial</option>
+                <option value="REGULATORY">Regulatory</option>
+                <option value="EDUCATION">Education</option>
+                <option value="INSPECTION">Inspection</option>
+                <option value="PERSONAL">Personal</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label class="form-label" data-i18n="label.date">Visit Date</label>
+              <input type="date" class="form-input" id="visDate" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="visitors.time_in">Time In</label>
+              <input type="text" class="form-input" id="visIn" required placeholder="e.g. 10:00 AM">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="visitors.time_out">Time Out</label>
+              <input type="text" class="form-input" id="visOut" required placeholder="e.g. 11:30 AM">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="visitors.host">Host Staff</label>
+              <select class="form-select" id="visHost" required>
+                <option value="Vikram Singh">Vikram Singh</option>
+                <option value="Priya Patel">Priya Patel</option>
+                <option value="Suresh Kumar">Suresh Kumar</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" data-i18n="label.notes">Notes / Observations</label>
+            <textarea class="form-textarea" id="visNotes" placeholder="Describe the visit..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('visitorModal')" data-i18n="btn.cancel">Cancel</button>
+          <button type="submit" class="btn btn-accent" data-i18n="btn.save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    let activeEditingRow = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initDashboard('visitors', [
+        { href: 'dashboard.html', key: 'nav.dashboard', text: 'Dashboard' },
+        { href: '#', key: 'nav.visitors', text: 'Visitors' }
+      ]);
+      document.getElementById('visDate').value = new Date().toISOString().substring(0, 10);
+    });
+
+    function openAddVisitorModal() {
+      activeEditingRow = null;
+      document.getElementById('visitorForm').reset();
+      document.getElementById('visitorModalTitle').innerText = 'Add Visitor Entry';
+      document.getElementById('visDate').value = new Date().toISOString().substring(0, 10);
+      openModal('visitorModal');
+    }
+
+    function editVisitor(btn) {
+      activeEditingRow = btn.closest('tr');
+      
+      document.getElementById('visitorModalTitle').innerText = 'Edit Visitor Entry';
+      document.getElementById('visName').value = activeEditingRow.cells[0].textContent.trim();
+      document.getElementById('visComp').value = activeEditingRow.querySelector('.v-comp').textContent.trim();
+      document.getElementById('visPhone').value = activeEditingRow.querySelector('.v-phone').textContent.trim();
+      
+      const badgeText = activeEditingRow.querySelector('.v-purp span').textContent.trim();
+      document.getElementById('visPurp').value = badgeText;
+      
+      document.getElementById('visDate').value = activeEditingRow.querySelector('.v-date').textContent.trim();
+      document.getElementById('visIn').value = activeEditingRow.querySelector('.v-in').textContent.trim();
+      document.getElementById('visOut').value = activeEditingRow.querySelector('.v-out').textContent.trim();
+      document.getElementById('visHost').value = activeEditingRow.querySelector('.v-host').textContent.trim();
+      document.getElementById('visNotes').value = activeEditingRow.querySelector('.v-notes').textContent.trim();
+      
+      openModal('visitorModal');
+    }
+
+    function deleteVisitor(btn) {
+      if (confirm('Are you sure you want to delete this visitor record?')) {
+        const row = btn.closest('tr');
+        row.remove();
+        updateCounters();
+      }
+    }
+
+    function saveVisitor(e) {
+      e.preventDefault();
+      const name = document.getElementById('visName').value;
+      const comp = document.getElementById('visComp').value;
+      const phone = document.getElementById('visPhone').value;
+      const purpose = document.getElementById('visPurp').value;
+      const date = document.getElementById('visDate').value;
+      const timeIn = document.getElementById('visIn').value;
+      const timeOut = document.getElementById('visOut').value;
+      const host = document.getElementById('visHost').value;
+      const notes = document.getElementById('visNotes').value;
+
+      let badgeClass = 'badge-danger';
+      if (purpose === 'COMMERCIAL') badgeClass = 'badge-info';
+      if (purpose === 'EDUCATION') badgeClass = 'badge-accent';
+      if (purpose === 'INSPECTION') badgeClass = 'badge-warning';
+      if (purpose === 'PERSONAL') badgeClass = 'badge-neutral';
+
+      if (activeEditingRow) {
+        activeEditingRow.cells[0].innerHTML = `<strong>${name}</strong>`;
+        activeEditingRow.querySelector('.v-comp').textContent = comp;
+        activeEditingRow.querySelector('.v-phone').textContent = phone;
+        activeEditingRow.querySelector('.v-purp').innerHTML = `<span class="badge ${badgeClass}">${purpose}</span>`;
+        activeEditingRow.querySelector('.v-date').textContent = date;
+        activeEditingRow.querySelector('.v-in').textContent = timeIn;
+        activeEditingRow.querySelector('.v-out').textContent = timeOut;
+        activeEditingRow.querySelector('.v-host').textContent = host;
+        activeEditingRow.querySelector('.v-notes').textContent = notes;
+      } else {
+        const tbody = document.querySelector('#visitorTable tbody');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${name}</strong></td>
+          <td class="v-comp">${comp}</td>
+          <td class="v-phone">${phone}</td>
+          <td class="v-purp"><span class="badge ${badgeClass}">${purpose}</span></td>
+          <td class="v-date">${date}</td>
+          <td class="v-in">${timeIn}</td>
+          <td class="v-out">${timeOut}</td>
+          <td class="v-host">${host}</td>
+          <td class="v-notes">${notes}</td>
+          <td>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-outline btn-sm" onclick="editVisitor(this)" data-i18n="btn.edit">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteVisitor(this)" data-i18n="btn.delete">Delete</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      closeModal('visitorModal');
+      updateCounters();
+      if (typeof i18n !== 'undefined') i18n.applyAll();
+    }
+
+    function updateCounters() {
+      const rows = document.querySelectorAll('#visitorTable tbody tr');
+      document.getElementById('totalVisitsCount').innerText = rows.length;
+      
+      let comm = 0;
+      rows.forEach(r => {
+        const purp = r.querySelector('.v-purp span').textContent.trim();
+        if (purp === 'COMMERCIAL') comm++;
+      });
+      document.getElementById('commAuditsCount').innerText = comm;
+    }
+  </script>
+</body>
+</html>
