@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medical Records | SEHDAAR LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="medical.title">Medical Records</h1>
+          </div>
+          <button class="btn btn-accent" onclick="openAddMedModal()" data-i18n="medical.add">+ Add Record</button>
+        </div>
+
+        <div class="stat-cards">
+          <div class="stat-card stat-card-accent">
+            <span class="stat-card-label">Total Medical Records</span>
+            <span class="stat-card-value" id="totalMedCount">5</span>
+          </div>
+          <div class="stat-card stat-card-danger">
+            <span class="stat-card-label">Active Treatment Cases</span>
+            <span class="stat-card-value" id="activeCasesCount">2</span>
+          </div>
+          <div class="stat-card stat-card-success">
+            <span class="stat-card-label">Resolved Cases</span>
+            <span class="stat-card-value" id="resolvedCasesCount">3</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="filters-bar">
+              <input type="text" class="filter-input" id="medSearch" onkeyup="filterTable('medSearch', 'medTable')" data-i18n-placeholder="btn.search" placeholder="Search...">
+              <select class="filter-select" id="medPondFilter" onchange="filterTable('medPondFilter', 'medTable')">
+                <option value="" data-i18n="label.all">All Ponds</option>
+                <option value="Pond A">Pond A</option>
+                <option value="Pond B">Pond B</option>
+                <option value="North Pond">North Pond</option>
+                <option value="Hatchery 1">Hatchery 1</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body card-body-flush">
+            <div class="table-wrap">
+              <table class="data-table" id="medTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="nav.ponds">Pond</th>
+                    <th data-i18n="label.date">Record Date</th>
+                    <th data-i18n="medical.condition">Condition Observed</th>
+                    <th data-i18n="medical.diagnosis">Diagnosis</th>
+                    <th data-i18n="medical.treatment">Treatment</th>
+                    <th data-i18n="medical.drug">Drug Name</th>
+                    <th data-i18n="medical.dosage">Dosage</th>
+                    <th data-i18n="medical.withdrawal">Withdrawal End</th>
+                    <th data-i18n="medical.mortality">Mortality</th>
+                    <th data-i18n="medical.resolved">Resolved</th>
+                    <th data-i18n="label.actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Pond A</strong></td>
+                    <td class="m-date">2026-07-01</td>
+                    <td class="m-cond">Fins red, lethargic swimming</td>
+                    <td class="m-diag">Fin Rot disease</td>
+                    <td class="m-treat">Antibiotic water bath</td>
+                    <td class="m-drug">Terramycin</td>
+                    <td class="m-dose">20g per 1000L</td>
+                    <td class="m-with">2026-07-21</td>
+                    <td class="m-mort">12</td>
+                    <td class="m-res"><span class="badge badge-danger">NO</span></td>
+                    <td>
+                      <div style="display:flex; gap:8px;">
+                        <button class="btn btn-success btn-sm" onclick="resolveCase(this)">Resolve</button>
+                        <button class="btn btn-outline btn-sm" onclick="editMed(this)">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteMed(this)">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Pond B</strong></td>
+                    <td class="m-date">2026-06-15</td>
+                    <td class="m-cond">White spots on body scales</td>
+                    <td class="m-diag">Ichthyophthiriasis (Ich)</td>
+                    <td class="m-treat">Salt and formalin bath</td>
+                    <td class="m-drug">Formalin</td>
+                    <td class="m-dose">25 ppm</td>
+                    <td class="m-with">2026-06-25</td>
+                    <td class="m-mort">8</td>
+                    <td class="m-res"><span class="badge badge-success">YES</span></td>
+                    <td>
+                      <div style="display:flex; gap:8px;">
+                        <button class="btn btn-outline btn-sm" onclick="editMed(this)">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteMed(this)">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>North Pond</strong></td>
+                    <td class="m-date">2026-07-10</td>
+                    <td class="m-cond">Gasping at inlet water flow</td>
+                    <td class="m-diag">Gill Parasites</td>
+                    <td class="m-treat">Parasitic treatment bath</td>
+                    <td class="m-drug">Trichlorfon</td>
+                    <td class="m-dose">0.5 ppm</td>
+                    <td class="m-with">2026-07-30</td>
+                    <td class="m-mort">5</td>
+                    <td class="m-res"><span class="badge badge-danger">NO</span></td>
+                    <td>
+                      <div style="display:flex; gap:8px;">
+                        <button class="btn btn-success btn-sm" onclick="resolveCase(this)">Resolve</button>
+                        <button class="btn btn-outline btn-sm" onclick="editMed(this)">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteMed(this)">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Pond A</strong></td>
+                    <td class="m-date">2026-05-10</td>
+                    <td class="m-cond">Red patches near tail</td>
+                    <td class="m-diag">Hemorrhagic Septicemia</td>
+                    <td class="m-treat">Medicated feed block</td>
+                    <td class="m-drug">Oxytetracycline</td>
+                    <td class="m-dose">50mg/kg fish wt</td>
+                    <td class="m-with">2026-05-30</td>
+                    <td class="m-mort">32</td>
+                    <td class="m-res"><span class="badge badge-success">YES</span></td>
+                    <td>
+                      <div style="display:flex; gap:8px;">
+                        <button class="btn btn-outline btn-sm" onclick="editMed(this)">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteMed(this)">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td><strong>Hatchery 1</strong></td>
+                    <td class="m-date">2026-04-20</td>
+                    <td class="m-cond">Fungal threads observed on eggs</td>
+                    <td class="m-diag">Saprolegniasis (Fungus)</td>
+                    <td class="m-treat">Flush treatment</td>
+                    <td class="m-drug">Hydrogen Peroxide</td>
+                    <td class="m-dose">500 ppm</td>
+                    <td class="m-with">2026-04-25</td>
+                    <td class="m-mort">150</td>
+                    <td class="m-res"><span class="badge badge-success">YES</span></td>
+                    <td>
+                      <div style="display:flex; gap:8px;">
+                        <button class="btn btn-outline btn-sm" onclick="editMed(this)">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteMed(this)">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            
+            <div class="pagination">
+              <span class="pagination-info" id="medPaginationInfo">Showing 1-5 of 5 entries</span>
+              <div class="pagination-btns">
+                <button class="pg-btn active">1</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Record Modal -->
+  <div class="modal-overlay" id="medModal">
+    <div class="modal" style="max-width: 580px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="medModalTitle">Add Medical Record</h3>
+        <button class="modal-close" onclick="closeModal('medModal')">&times;</button>
+      </div>
+      <form id="medForm" onsubmit="saveMed(event)">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="nav.ponds">Pond</label>
+              <select class="form-select" id="medPond" required>
+                <option value="Pond A">Pond A</option>
+                <option value="Pond B">Pond B</option>
+                <option value="North Pond">North Pond</option>
+                <option value="Hatchery 1">Hatchery 1</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="label.date">Record Date</label>
+              <input type="date" class="form-input" id="medDate" required>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Condition Observed</label>
+              <input type="text" class="form-input" id="medCond" required placeholder="e.g. Red spots, slow growth">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Diagnosis</label>
+              <input type="text" class="form-input" id="medDiag" required placeholder="e.g. Parasites, Gill rot">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Treatment Action</label>
+              <input type="text" class="form-input" id="medTreat" required placeholder="e.g. Water bath treatment">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Drug / Chemical Name</label>
+              <input type="text" class="form-input" id="medDrug" required placeholder="e.g. Formalin">
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label class="form-label">Dosage</label>
+              <input type="text" class="form-input" id="medDose" required placeholder="e.g. 20g / 1000L">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Withdrawal End Date</label>
+              <input type="date" class="form-input" id="medWith" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mortality Count</label>
+              <input type="number" class="form-input" id="medMort" required placeholder="e.g. 0">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Resolved?</label>
+            <select class="form-select" id="medResolved" required>
+              <option value="YES">Yes</option>
+              <option value="NO">No</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('medModal')" data-i18n="btn.cancel">Cancel</button>
+          <button type="submit" class="btn btn-accent" data-i18n="btn.save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    let activeEditingRow = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initDashboard('medical', [
+        { href: 'dashboard.html', key: 'nav.dashboard', text: 'Dashboard' },
+        { href: '#', key: 'nav.medical', text: 'Medical Records' }
+      ]);
+      document.getElementById('medDate').value = new Date().toISOString().substring(0, 10);
+      document.getElementById('medWith').value = new Date().toISOString().substring(0, 10);
+    });
+
+    function openAddMedModal() {
+      activeEditingRow = null;
+      document.getElementById('medForm').reset();
+      document.getElementById('medModalTitle').innerText = 'Add Medical Record';
+      document.getElementById('medDate').value = new Date().toISOString().substring(0, 10);
+      document.getElementById('medWith').value = new Date().toISOString().substring(0, 10);
+      openModal('medModal');
+    }
+
+    function editMed(btn) {
+      activeEditingRow = btn.closest('tr');
+      
+      document.getElementById('medModalTitle').innerText = 'Edit Medical Record';
+      document.getElementById('medPond').value = activeEditingRow.cells[0].textContent.trim();
+      document.getElementById('medDate').value = activeEditingRow.querySelector('.m-date').textContent.trim();
+      document.getElementById('medCond').value = activeEditingRow.querySelector('.m-cond').textContent.trim();
+      document.getElementById('medDiag').value = activeEditingRow.querySelector('.m-diag').textContent.trim();
+      document.getElementById('medTreat').value = activeEditingRow.querySelector('.m-treat').textContent.trim();
+      document.getElementById('medDrug').value = activeEditingRow.querySelector('.m-drug').textContent.trim();
+      document.getElementById('medDose').value = activeEditingRow.querySelector('.m-dose').textContent.trim();
+      document.getElementById('medWith').value = activeEditingRow.querySelector('.m-with').textContent.trim();
+      document.getElementById('medMort').value = parseInt(activeEditingRow.querySelector('.m-mort').textContent.trim());
+      document.getElementById('medResolved').value = activeEditingRow.querySelector('.m-res').textContent.trim();
+      
+      openModal('medModal');
+    }
+
+    function deleteMed(btn) {
+      if (confirm('Are you sure you want to delete this medical record?')) {
+        const row = btn.closest('tr');
+        row.remove();
+        updateCounters();
+      }
+    }
+
+    function resolveCase(btn) {
+      const row = btn.closest('tr');
+      row.querySelector('.m-res').innerHTML = '<span class="badge badge-success">YES</span>';
+      btn.parentNode.innerHTML = `
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" onclick="editMed(this)">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteMed(this)">Delete</button>
+        </div>
+      `;
+      updateCounters();
+    }
+
+    function saveMed(e) {
+      e.preventDefault();
+      const pond = document.getElementById('medPond').value;
+      const date = document.getElementById('medDate').value;
+      const cond = document.getElementById('medCond').value;
+      const diag = document.getElementById('medDiag').value;
+      const treat = document.getElementById('medTreat').value;
+      const drug = document.getElementById('medDrug').value;
+      const dose = document.getElementById('medDose').value;
+      const withdraw = document.getElementById('medWith').value;
+      const mort = document.getElementById('medMort').value;
+      const resolved = document.getElementById('medResolved').value;
+
+      const resHTML = resolved === 'YES' 
+        ? `<span class="badge badge-success">YES</span>`
+        : `<span class="badge badge-danger">NO</span>`;
+
+      const actionsHTML = resolved === 'YES'
+        ? `<div style="display:flex; gap:8px;">
+            <button class="btn btn-outline btn-sm" onclick="editMed(this)">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteMed(this)">Delete</button>
+           </div>`
+        : `<div style="display:flex; gap:8px;">
+            <button class="btn btn-success btn-sm" onclick="resolveCase(this)">Resolve</button>
+            <button class="btn btn-outline btn-sm" onclick="editMed(this)">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteMed(this)">Delete</button>
+           </div>`;
+
+      if (activeEditingRow) {
+        activeEditingRow.cells[0].innerHTML = `<strong>${pond}</strong>`;
+        activeEditingRow.querySelector('.m-date').textContent = date;
+        activeEditingRow.querySelector('.m-cond').textContent = cond;
+        activeEditingRow.querySelector('.m-diag').textContent = diag;
+        activeEditingRow.querySelector('.m-treat').textContent = treat;
+        activeEditingRow.querySelector('.m-drug').textContent = drug;
+        activeEditingRow.querySelector('.m-dose').textContent = dose;
+        activeEditingRow.querySelector('.m-with').textContent = withdraw;
+        activeEditingRow.querySelector('.m-mort').textContent = mort;
+        activeEditingRow.querySelector('.m-res').innerHTML = resHTML;
+        activeEditingRow.cells[10].innerHTML = actionsHTML;
+      } else {
+        const tbody = document.querySelector('#medTable tbody');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${pond}</strong></td>
+          <td class="m-date">${date}</td>
+          <td class="m-cond">${cond}</td>
+          <td class="m-diag">${diag}</td>
+          <td class="m-treat">${treat}</td>
+          <td class="m-drug">${drug}</td>
+          <td class="m-dose">${dose}</td>
+          <td class="m-with">${withdraw}</td>
+          <td class="m-mort">${mort}</td>
+          <td class="m-res">${resHTML}</td>
+          <td>${actionsHTML}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      closeModal('medModal');
+      updateCounters();
+      if (typeof i18n !== 'undefined') i18n.applyAll();
+    }
+
+    function updateCounters() {
+      const rows = document.querySelectorAll('#medTable tbody tr');
+      document.getElementById('totalMedCount').innerText = rows.length;
+      
+      let activeCount = 0;
+      let resolvedCount = 0;
+      
+      rows.forEach(r => {
+        const res = r.querySelector('.m-res').textContent.trim();
+        if (res === 'YES') resolvedCount++;
+        else activeCount++;
+      });
+      
+      document.getElementById('activeCasesCount').innerText = activeCount;
+      document.getElementById('resolvedCasesCount').innerText = resolvedCount;
+      document.getElementById('medPaginationInfo').innerText = `Showing 1-${rows.length} of ${rows.length} entries`;
+    }
+  </script>
+</body>
+</html>

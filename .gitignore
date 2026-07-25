@@ -1,0 +1,5 @@
+# Ignore non-website folders and database schemas
+aws/
+vs code/
+Website Frontend/
+*.sql
