@@ -1,7 +1,21 @@
-# Ignore large zip archives
-project-bolt-sb1-5yjl8db4.zip
+# Python
+**/__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
 
-# Ignore local temporary/log files
-*.log
+# Environment secrets
+**/.env
+!.env.example
+
+# Node
+node_modules/
+npm-debug.log*
+
+# IDE / OS
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db
