@@ -1,21 +1,20 @@
-# Python
-**/__pycache__/
+# Byte-compiled / optimized / DLL files
+__pycache__/
 *.py[cod]
 *$py.class
-.venv/
-venv/
-ENV/
+backend/__pycache__/
+backend/blueprints/__pycache__/
 
-# Environment secrets
-**/.env
-!.env.example
+# Environment variables & secrets
+.env
+backend/.env
 
-# Node
-node_modules/
-npm-debug.log*
+# Large archives and zips
+*.zip
+project-bolt-sb1-5yjl8db4.zip
+Website Frontend/project-bolt-sb1-5yjl8db4.zip
 
-# IDE / OS
-.vscode/
-.idea/
+# OS and Log files
+*.log
 .DS_Store
 Thumbs.db
