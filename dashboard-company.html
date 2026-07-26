@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Portfolio | Sehdaar LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="nav.company">Company Portfolio</h1>
+            <p style="color: var(--text-secondary); margin-top: 4px;">Global oversight of company payments, farms, and critical alerts.</p>
+          </div>
+          <button class="btn btn-accent" onclick="openModal('addPaymentModal')">💳 + Add Payment Reminder</button>
+        </div>
+
+        <!-- Portfolio Overview Metrics -->
+        <div class="stat-cards">
+          <div class="stat-card stat-card-accent">
+            <span class="stat-card-label">Monitored Farms</span>
+            <span class="stat-card-value"><a href="#farms-table" style="color:inherit; text-decoration:underline;">4 Active Farms</a></span>
+          </div>
+          <div class="stat-card stat-card-success">
+            <span class="stat-card-label">Sensor & Payment Rate</span>
+            <span class="stat-card-value">94.2%</span>
+          </div>
+          <div class="stat-card stat-card-danger">
+            <span class="stat-card-label">Critical Alerts</span>
+            <span class="stat-card-value"><a href="#critical-alerts" style="color:var(--danger); text-decoration:underline;">3 Unresolved</a></span>
+          </div>
+          <div class="stat-card stat-card-warning">
+            <span class="stat-card-label">Pending Payments</span>
+            <span class="stat-card-value"><a href="#payment-checklist" style="color:var(--warning); text-decoration:underline;">₹1,48,500 (3 Items)</a></span>
+          </div>
+        </div>
+
+        <!-- Payment Reminder Checklist -->
+        <div id="payment-checklist">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin: 24px 0 12px;">
+            <h2 style="font-size:1.2rem; font-weight:700; color:var(--text-primary);">📌 Payment Reminder Checklist</h2>
+            <span class="badge badge-warning">Action Required: Unpaid Items Flagged as Critical Alerts</span>
+          </div>
+
+          <div class="grid-2 mb-24">
+            <!-- Payment 1 -->
+            <div class="card" style="border-left: 4px solid var(--danger);">
+              <div class="card-header" style="background:#FFF5F5;">
+                <h3 class="card-title">
+                  <a href="#" onclick="alert('Opening Feed Supplier Invoice #INV-8821...')" style="color:var(--text-primary); font-weight:700; text-decoration:underline;">
+                    Feed Supplier Bulk Payment
+                  </a>
+                  <span class="badge badge-danger" style="margin-left:8px;">OVERDUE / UNPAID</span>
+                </h3>
+                <span class="badge badge-danger">Critical Alert</span>
+              </div>
+              <div class="card-body">
+                <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:8px;">
+                  <strong>Vendor / Receiver:</strong> <a href="mailto:payments@punjabaquafeed.com" style="color:var(--accent); text-decoration:underline;">Punjab Aqua Feed Ltd.</a>
+                </p>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:6px;">
+                  <span>Invoice Amount:</span> <strong style="color:var(--danger); font-size:1rem;">₹85,000</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:6px;">
+                  <span>Due Date:</span> <strong>Yesterday (2026-07-21)</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:12px;">
+                  <span>Associated Farm:</span> <a href="dashboard-farms.html" style="color:var(--accent); text-decoration:underline;">Green Valley Farm</a>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn btn-accent btn-sm" onclick="markPaid(1, 'Feed Supplier')">✅ Mark Paid</button>
+                  <a href="mailto:sehdaar@gmail.com?subject=Payment%20Reminder%20Feed%20Supplier" class="btn btn-outline btn-sm">✉️ Send Reminder Email</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Payment 2 -->
+            <div class="card" style="border-left: 4px solid var(--warning);">
+              <div class="card-header" style="background:#FFFBEB;">
+                <h3 class="card-title">
+                  <a href="#" onclick="alert('Opening Seed Order Contract #SO-401...')" style="color:var(--text-primary); font-weight:700; text-decoration:underline;">
+                    Rohu & Catla Seed Order
+                  </a>
+                  <span class="badge badge-warning" style="margin-left:8px;">DUE IN 3 DAYS</span>
+                </h3>
+                <span class="badge badge-warning">Pending</span>
+              </div>
+              <div class="card-body">
+                <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:8px;">
+                  <strong>Vendor / Receiver:</strong> <a href="tel:+918527428985" style="color:var(--accent); text-decoration:underline;">National Hatchery Supplier (+91 85274 28985)</a>
+                </p>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:6px;">
+                  <span>Invoice Amount:</span> <strong style="color:var(--warning); font-size:1rem;">₹45,000</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:6px;">
+                  <span>Due Date:</span> <strong>2026-07-25</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:12px;">
+                  <span>Associated Farm:</span> <a href="dashboard-farms.html" style="color:var(--accent); text-decoration:underline;">Sunrise Aqua</a>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn btn-accent btn-sm" onclick="markPaid(2, 'Seed Order')">✅ Mark Paid</button>
+                  <a href="mailto:sehdaar@gmail.com" class="btn btn-outline btn-sm">✉️ Contact Vendor</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Payment 3 -->
+            <div class="card" style="border-left: 4px solid var(--warning);">
+              <div class="card-header" style="background:#FFFBEB;">
+                <h3 class="card-title">
+                  <a href="#" onclick="alert('Opening Electricity Utility Bill #EL-9902...')" style="color:var(--text-primary); font-weight:700; text-decoration:underline;">
+                    Aeration & Electricity Utility
+                  </a>
+                  <span class="badge badge-warning" style="margin-left:8px;">DUE IN 6 DAYS</span>
+                </h3>
+                <span class="badge badge-warning">Pending</span>
+              </div>
+              <div class="card-body">
+                <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:8px;">
+                  <strong>Vendor / Receiver:</strong> <a href="https://dhbvn.org.in" target="_blank" style="color:var(--accent); text-decoration:underline;">DHBVN Haryana Electricity Grid</a>
+                </p>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:6px;">
+                  <span>Invoice Amount:</span> <strong style="color:var(--warning); font-size:1rem;">₹18,500</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:6px;">
+                  <span>Due Date:</span> <strong>2026-07-28</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:12px;">
+                  <span>Associated Farm:</span> <a href="dashboard-farms.html" style="color:var(--accent); text-decoration:underline;">River Bend Farm</a>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn btn-accent btn-sm" onclick="markPaid(3, 'Electricity Bill')">✅ Mark Paid</button>
+                  <a href="https://dhbvn.org.in" target="_blank" class="btn btn-outline btn-sm">🔗 Pay Online</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Payment 4 -->
+            <div class="card" style="border-left: 4px solid var(--success);">
+              <div class="card-header" style="background:#F0FDF4;">
+                <h3 class="card-title">
+                  <a href="#" onclick="alert('Opening Staff Salary Register...')" style="color:var(--text-primary); font-weight:700; text-decoration:underline;">
+                    Farm Staff & Supervisor Salaries
+                  </a>
+                  <span class="badge badge-success" style="margin-left:8px;">PAID</span>
+                </h3>
+                <span class="badge badge-success">Completed</span>
+              </div>
+              <div class="card-body">
+                <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:8px;">
+                  <strong>Vendor / Receiver:</strong> <a href="dashboard-staff.html" style="color:var(--accent); text-decoration:underline;">28 Staff Members (Hisar Branch)</a>
+                </p>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:6px;">
+                  <span>Amount Paid:</span> <strong style="color:var(--success); font-size:1rem;">₹1,20,000</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:6px;">
+                  <span>Payment Date:</span> <strong>2026-07-01</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:12px;">
+                  <span>Associated Farm:</span> <a href="dashboard-farms.html" style="color:var(--accent); text-decoration:underline;">Sehdaar Main Farm</a>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn btn-outline btn-sm" onclick="alert('Receipt #REC-2026-07 downloaded')">📄 Download Receipt</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Critical Alerts Stream (Scrollable) -->
+          <div class="card" id="critical-alerts">
+            <div class="card-header" style="background:#FEF2F2;">
+              <h2 class="card-title" style="color:#991B1B;">⚠️ Critical Alerts (Scrollable Recent Stream)</h2>
+              <span class="badge badge-danger">3 Critical Unresolved</span>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap" style="max-height: 250px; overflow-y: auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Source / Farm</th>
+                      <th>Alert Condition</th>
+                      <th>Severity</th>
+                      <th>Time</th>
+                      <th>Action Link</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><a href="dashboard-farms.html" style="font-weight:700; text-decoration:underline;">Green Valley Farm</a></td>
+                      <td>Feed Supplier Invoice Overdue (Unpaid ₹85,000)</td>
+                      <td><span class="badge badge-danger">CRITICAL</span></td>
+                      <td>1 hour ago</td>
+                      <td><a href="#payment-checklist" style="color:var(--danger); font-weight:600; text-decoration:underline;">Pay Now</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="dashboard-farms.html" style="font-weight:700; text-decoration:underline;">River Bend Farm</a></td>
+                      <td>Gateway disconnected: GW-2025-005</td>
+                      <td><span class="badge badge-danger">CRITICAL</span></td>
+                      <td>2 hours ago</td>
+                      <td><a href="dashboard-devices.html" style="color:var(--accent); text-decoration:underline;">Check Device</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="dashboard-farms.html" style="font-weight:700; text-decoration:underline;">Sunrise Aqua</a></td>
+                      <td>Dissolved Oxygen low: 3.2 mg/L (Pond A)</td>
+                      <td><span class="badge badge-danger">CRITICAL</span></td>
+                      <td>09:12 AM</td>
+                      <td><a href="dashboard-ponds.html" style="color:var(--accent); text-decoration:underline;">Turn Aerator On</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="dashboard-farms.html" style="font-weight:700; text-decoration:underline;">Green Valley Farm</a></td>
+                      <td>pH level drop: 5.8 pH (Pond B)</td>
+                      <td><span class="badge badge-warning">HIGH</span></td>
+                      <td>10:45 AM</td>
+                      <td><a href="dashboard-sensors.html" style="color:var(--accent); text-decoration:underline;">View Sensor</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="dashboard-farms.html" style="font-weight:700; text-decoration:underline;">Sunrise Aqua</a></td>
+                      <td>Seed Order Payment Due in 3 days (₹45,000)</td>
+                      <td><span class="badge badge-warning">HIGH</span></td>
+                      <td>11:30 AM</td>
+                      <td><a href="#payment-checklist" style="color:var(--accent); text-decoration:underline;">View Invoice</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="dashboard-farms.html" style="font-weight:700; text-decoration:underline;">Partner Farm D</a></td>
+                      <td>Sensor Calibration Required</td>
+                      <td><span class="badge badge-neutral">MEDIUM</span></td>
+                      <td>Yesterday</td>
+                      <td><a href="dashboard-devices.html" style="color:var(--accent); text-decoration:underline;">Calibrate</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Company Monitor Form & Farm Details -->
+          <div class="card" id="farms-table">
+            <div class="card-header">
+              <h2 class="card-title">Company Monitor & Clickable Contacts</h2>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Farm Name</th>
+                      <th>Owner / Manager</th>
+                      <th>Contact Info</th>
+                      <th>Location / Links</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><a href="dashboard-farms.html" style="font-weight:700; color:var(--accent); text-decoration:underline;">Green Valley Farm</a></td>
+                      <td>Rajesh Kumar</td>
+                      <td><a href="tel:+918527428985" style="text-decoration:underline;">+91 85274 28985</a></td>
+                      <td><a href="mailto:sehdaar@gmail.com" style="text-decoration:underline;">sehdaar@gmail.com</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="dashboard-farms.html" style="font-weight:700; color:var(--accent); text-decoration:underline;">Sunrise Aqua</a></td>
+                      <td>Vikram Singh</td>
+                      <td><a href="tel:+919872109876" style="text-decoration:underline;">+91 98721 09876</a></td>
+                      <td><a href="index.html#contact" target="_blank" style="text-decoration:underline;">Visit Site Page</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="dashboard-farms.html" style="font-weight:700; color:var(--accent); text-decoration:underline;">River Bend Farm</a></td>
+                      <td>Gurmail Singh</td>
+                      <td><a href="tel:+918529012345" style="text-decoration:underline;">+91 85290 12345</a></td>
+                      <td><a href="dashboard-reports.html" style="text-decoration:underline;">View Reports</a></td>
+                    </tr>
+                    <tr>
+                      <td><a href="dashboard-farms.html" style="font-weight:700; color:var(--accent); text-decoration:underline;">Partner Farm D</a></td>
+                      <td>Sandeep Dhillon</td>
+                      <td><a href="tel:+918529067890" style="text-decoration:underline;">+91 85290 67890</a></td>
+                      <td><a href="dashboard-devices.html" style="text-decoration:underline;">Configure Sensors</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Payment Modal -->
+  <div class="modal-overlay" id="addPaymentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Add Payment Reminder</h3>
+        <button class="modal-close" onclick="closeModal('addPaymentModal')">&times;</button>
+      </div>
+      <form onsubmit="savePaymentReminder(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Payment Title / Purpose</label>
+            <input type="text" class="form-input" id="payTitle" required placeholder="e.g. Aerator Maintenance Payment">
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Amount (₹)</label>
+              <input type="number" class="form-input" id="payAmount" required placeholder="50000">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Due Date</label>
+              <input type="date" class="form-input" id="payDate" required>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Vendor Email / Contact</label>
+              <input type="email" class="form-input" id="payVendor" placeholder="vendor@example.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Associated Farm</label>
+              <select class="form-select" id="payFarm">
+                <option value="Green Valley Farm">Green Valley Farm</option>
+                <option value="Sunrise Aqua">Sunrise Aqua</option>
+                <option value="River Bend Farm">River Bend Farm</option>
+                <option value="Partner Farm D">Partner Farm D</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('addPaymentModal')">Cancel</button>
+          <button type="submit" class="btn btn-accent">Save Reminder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initDashboard('company', [
+        { href: 'dashboard.html', key: 'nav.dashboard', text: 'Dashboard' },
+        { href: '#', key: 'nav.company', text: 'Company Portfolio' }
+      ]);
+    });
+
+    function markPaid(id, title) {
+      alert(`Payment for "${title}" marked as COMPLETED!`);
+      location.reload();
+    }
+
+    function savePaymentReminder(e) {
+      e.preventDefault();
+      alert('Payment reminder added successfully to checklist!');
+      closeModal('addPaymentModal');
+    }
+  </script>
+</body>
+</html>

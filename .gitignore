@@ -1,0 +1,7 @@
+# Ignore large zip archives
+project-bolt-sb1-5yjl8db4.zip
+
+# Ignore local temporary/log files
+*.log
+.DS_Store
+Thumbs.db
