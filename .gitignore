@@ -1,20 +1,7 @@
-# Byte-compiled / optimized / DLL files
-__pycache__/
-*.py[cod]
-*$py.class
-backend/__pycache__/
-backend/blueprints/__pycache__/
-
-# Environment variables & secrets
-.env
-backend/.env
-
-# Large archives and zips
-*.zip
+# Ignore large zip archives
 project-bolt-sb1-5yjl8db4.zip
-Website Frontend/project-bolt-sb1-5yjl8db4.zip
 
-# OS and Log files
+# Ignore local temporary/log files
 *.log
 .DS_Store
 Thumbs.db

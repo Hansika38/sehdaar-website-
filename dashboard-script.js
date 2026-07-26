@@ -117,6 +117,17 @@ function getHeaderHTML(breadcrumbs, titleKey) {
     return `<span data-i18n="${bc.key}">${bc.text}</span>`;
   }).join('');
 
+  let userName = 'Rajesh Kumar';
+  let initials = 'RK';
+  try {
+    const cachedUser = JSON.parse(localStorage.getItem('sehdaar_user') || '{}');
+    if (cachedUser.displayName) {
+      userName = cachedUser.displayName;
+      const parts = userName.trim().split(' ');
+      initials = parts.map(p => p[0]).join('').substring(0, 2).toUpperCase() || 'U';
+    }
+  } catch (e) {}
+
   return `
     <div class="dash-header-left">
       <button class="mobile-toggle" onclick="document.querySelector('.dash-sidebar').classList.toggle('open')">
@@ -125,10 +136,16 @@ function getHeaderHTML(breadcrumbs, titleKey) {
       <div class="dash-breadcrumb">${bcHtml}</div>
     </div>
     <div class="dash-header-right">
-      <span class="header-user-name">Rajesh Kumar</span>
-      <div class="header-avatar">RK</div>
-      <a href="login.html" class="header-btn" data-i18n="nav.logout">Logout</a>
+      <span class="header-user-name">${userName}</span>
+      <div class="header-avatar">${initials}</div>
+      <a href="#" onclick="performLogout()" class="header-btn" data-i18n="nav.logout">Logout</a>
     </div>`;
+}
+
+function performLogout() {
+  localStorage.removeItem('sehdaar_token');
+  localStorage.removeItem('sehdaar_user');
+  window.location.href = 'login.html';
 }
 
 // ─── INITIALIZE DASHBOARD PAGE ───
