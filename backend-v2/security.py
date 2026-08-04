@@ -23,6 +23,7 @@
 import os
 import time
 import hashlib
+import hmac
 import secrets
 import logging
 import functools
@@ -57,11 +58,11 @@ OTP_COOLDOWN_SECONDS = 60   # Minimum seconds between OTP send requests
 # Rate Limiting Configuration
 RATE_LIMIT_WINDOW_SECONDS = 300   # 5-minute sliding window
 RATE_LIMIT_MAX_REQUESTS = {
-    'send_otp':   5,    # Max 5 OTP requests per 5 minutes per IP
-    'verify_otp': 10,   # Max 10 verify attempts per 5 minutes per IP
-    'login':      10,   # Max 10 login attempts per 5 minutes per IP
-    'signup':     5,    # Max 5 signup attempts per 5 minutes per IP
-    'default':    100,  # General API rate limit per 5 minutes per IP
+    'send_otp':   200,   # Max 200 OTP requests per 5 minutes per IP
+    'verify_otp': 200,   # Max 200 verify attempts per 5 minutes per IP
+    'login':      200,   # Max 200 login attempts per 5 minutes per IP
+    'signup':     200,   # Max 200 signup attempts per 5 minutes per IP
+    'default':    500,   # General API rate limit per 5 minutes per IP
 }
 
 
@@ -108,7 +109,7 @@ def verify_password(password, stored_hash, salt, iterations):
     """
     computed_hash, _, _ = hash_password(password, salt=salt, iterations=iterations)
     # Use hmac.compare_digest for timing-safe comparison (prevents timing attacks)
-    return hashlib.compare_digest(computed_hash, stored_hash)
+    return hmac.compare_digest(computed_hash, stored_hash)
 
 
 # ===========================================================================
@@ -153,7 +154,7 @@ def verify_otp(submitted_otp, stored_hash):
         bool: True if OTP matches.
     """
     submitted_hash = hash_otp(submitted_otp)
-    return hashlib.compare_digest(submitted_hash, stored_hash)
+    return hmac.compare_digest(submitted_hash, stored_hash)
 
 
 # ===========================================================================
@@ -237,31 +238,33 @@ class RateLimiter:
     def __init__(self):
         self._requests = defaultdict(list)  # key: "ip:action" → [timestamp, ...]
     
-    def is_rate_limited(self, identifier, action='default'):
+    def is_rate_limited(self, identifier, action='default', max_requests=None, window=None):
         """
         Check if a request should be rate-limited.
         
         Parameters:
             identifier (str): Usually the client's IP address.
             action (str):     The action category (e.g., 'send_otp', 'login').
+            max_requests (int): Optional override for max allowed requests.
+            window (int): Optional override for window size in seconds.
         
         Returns:
             tuple: (is_limited: bool, retry_after_seconds: int)
         """
         key = f"{identifier}:{action}"
         now = time.time()
-        max_allowed = RATE_LIMIT_MAX_REQUESTS.get(action, RATE_LIMIT_MAX_REQUESTS['default'])
-        window = RATE_LIMIT_WINDOW_SECONDS
+        max_allowed = max_requests if max_requests is not None else RATE_LIMIT_MAX_REQUESTS.get(action, RATE_LIMIT_MAX_REQUESTS.get('default', 60))
+        window_sec = window if window is not None else RATE_LIMIT_WINDOW_SECONDS
         
         # Remove expired timestamps outside the sliding window
         self._requests[key] = [
-            ts for ts in self._requests[key] if now - ts < window
+            ts for ts in self._requests[key] if now - ts < window_sec
         ]
         
         if len(self._requests[key]) >= max_allowed:
             # Calculate when the oldest request in the window will expire
             oldest = min(self._requests[key])
-            retry_after = int(window - (now - oldest)) + 1
+            retry_after = int(window_sec - (now - oldest)) + 1
             return True, retry_after
         
         # Record this request
@@ -302,21 +305,23 @@ def get_client_ip():
     )
 
 
-def rate_limit(action='default'):
+def rate_limit(action='default', max_requests=None, window=None, **kwargs):
     """
     Decorator that rate-limits an endpoint.
     
     Usage:
         @app.route('/api/auth/login', methods=['POST'])
-        @rate_limit('login')
+        @rate_limit('login', max_requests=5, window=300)
         def login():
             ...
     """
     def decorator(f):
         @functools.wraps(f)
-        def wrapper(*args, **kwargs):
+        def wrapper(*args, **func_kwargs):
             client_ip = get_client_ip()
-            is_limited, retry_after = rate_limiter.is_rate_limited(client_ip, action)
+            is_limited, retry_after = rate_limiter.is_rate_limited(
+                client_ip, action, max_requests=max_requests, window=window
+            )
             if is_limited:
                 logger.warning(
                     "Rate limit exceeded: IP=%s, action=%s", client_ip, action
@@ -326,7 +331,7 @@ def rate_limit(action='default'):
                     'message': f'Too many requests. Please try again in {retry_after} seconds.',
                     'retryAfter': retry_after
                 }), 429
-            return f(*args, **kwargs)
+            return f(*args, **func_kwargs)
         return wrapper
     return decorator
 

@@ -136,35 +136,17 @@ def get_db_connection():
 # Public API: execute_query()
 # ---------------------------------------------------------------------------
 
-def execute_query(sql, args=None, fetchone=False, fetchall=False):
+def execute_query(sql, args=None, fetchone=False, fetchall=False, commit=False):
     """
     Execute a single SQL statement with automatic connection management.
-    
-    Parameters:
-        sql (str):       The SQL query string with %s placeholders.
-        args (tuple):    Parameters for the query (prevents SQL injection).
-        fetchone (bool): Return a single row as a dict, or None.
-        fetchall (bool): Return all rows as a list of dicts.
-    
-    Returns:
-        - If fetchone: dict or None
-        - If fetchall: list of dicts (may be empty [])
-        - Otherwise:   last inserted row ID (for INSERT statements)
-    
-    Example:
-        # Safe parameterized query (NEVER use f-strings or .format() with SQL!)
-        user = execute_query(
-            "SELECT * FROM USER_T WHERE USER_ID = %s AND ENABLED = %s",
-            (user_id, 1),
-            fetchone=True
-        )
     """
+    is_select = sql.strip().upper().startswith(('SELECT', 'SHOW', 'EXPLAIN', 'WITH'))
     with get_db_connection() as conn:
         with conn.cursor() as cursor:
             cursor.execute(sql, args or ())
             if fetchone:
                 return cursor.fetchone()
-            elif fetchall:
+            elif fetchall or is_select:
                 return cursor.fetchall()
             else:
                 conn.commit()
