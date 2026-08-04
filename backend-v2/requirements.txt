@@ -1,0 +1,23 @@
+# ===========================================================================
+# SEHDAAR LLP — Backend v2: Python Dependencies
+# ===========================================================================
+# Install with: pip install -r requirements.txt
+# ===========================================================================
+
+# Web Framework
+flask>=3.0.0
+flask-cors>=4.0.0
+
+# Database
+pymysql>=1.1.0
+DBUtils>=3.1.0          # Connection pooling (used by db.py)
+
+# Authentication & Security
+pyjwt>=2.8.0            # JWT token creation/validation
+
+# Environment & Configuration
+python-dotenv>=1.0.0    # Load .env files
+
+# Production WSGI Server
+gunicorn>=21.2.0        # For Linux/Mac deployment
+# waitress>=3.0.0       # Uncomment for Windows deployment (gunicorn doesn't work on Windows)

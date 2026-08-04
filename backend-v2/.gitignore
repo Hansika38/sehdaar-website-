@@ -1,0 +1,13 @@
+# Backend-v2 .gitignore
+.env
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+dump_output/
+*.BACKUP.sql
+.vscode/
+.idea/
