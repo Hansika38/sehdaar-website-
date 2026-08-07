@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ponds | SEHDAAR LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="ponds.title">Pond Management</h1>
+          </div>
+          <button class="btn btn-accent" onclick="openAddPondModal()" data-i18n="ponds.add">+ Add Pond</button>
+        </div>
+
+        <div class="stat-cards">
+          <div class="stat-card stat-card-accent">
+            <span class="stat-card-label" data-i18n="dash.total_ponds">Total Ponds</span>
+            <span class="stat-card-value" id="totalPondsCount">--</span>
+          </div>
+          <div class="stat-card stat-card-success">
+            <span class="stat-card-label">Private Ponds</span>
+            <span class="stat-card-value" id="privatePondsCount">--</span>
+          </div>
+          <div class="stat-card stat-card-accent">
+            <span class="stat-card-label">Public Ponds</span>
+            <span class="stat-card-value" id="publicPondsCount">--</span>
+          </div>
+          <div class="stat-card stat-card-success">
+            <span class="stat-card-label" data-i18n="dash.active_fish">Active Fish / Fish Weight</span>
+            <span class="stat-card-value" id="dashPondFishCount">--</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="filters-bar">
+              <input type="text" class="filter-input" id="pondSearch" onkeyup="filterTable('pondSearch', 'pondTable')" data-i18n-placeholder="btn.search" placeholder="Search...">
+              <!-- Farm filter — options are dynamically populated from GET /api/farms (FARM_T) -->
+              <select class="filter-select" id="farmFilter" onchange="filterTable('farmFilter', 'pondTable')">
+                <option value="" data-i18n="label.all">All Farms</option>
+                <!-- Options loaded dynamically by loadFarmsFilterForPonds() on page load -->
+              </select>
+              <select class="filter-select" id="typeFilter" onchange="filterTable('typeFilter', 'pondTable')">
+                <option value="" data-i18n="label.all">All Types</option>
+                <option value="PRIVATE">Private</option>
+                <option value="PUBLIC">Public</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body card-body-flush">
+            <div class="table-wrap">
+              <table class="data-table" id="pondTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="ponds.pond_name">Pond Name</th>
+                    <th data-i18n="ponds.farm">Farm</th>
+                    <th data-i18n="ponds.area">Area (Acres)</th>
+                    <th data-i18n="ponds.depth">Depth (m)</th>
+                    <th data-i18n="ponds.water_source">Water Source</th>
+                    <th data-i18n="ponds.pond_type">Pond Type</th>
+                    <th data-i18n="ponds.ownership">Ownership</th>
+                    <th data-i18n="ponds.fish_count">Fish Count</th>
+                    <th data-i18n="label.status">Status</th>
+                    <th data-i18n="label.actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td colspan="10" style="text-align:center; padding:20px;">Loading ponds from database...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            
+            <div class="pagination">
+              <span class="pagination-info" id="pondPaginationInfo">Showing 1-6 of 6 entries</span>
+              <div class="pagination-btns">
+                <button class="pg-btn active">1</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Pond Modal -->
+  <div class="modal-overlay" id="pondModal">
+    <div class="modal" style="max-width: 580px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="pondModalTitle">Add New Pond</h3>
+        <button class="modal-close" onclick="closeModal('pondModal')">&times;</button>
+      </div>
+      <form id="pondForm" onsubmit="savePond(event)">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="ponds.pond_name">Pond Name</label>
+              <input type="text" class="form-input" id="pondName" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="ponds.farm">Farm</label>
+              <select class="form-select" id="pondFarm" required>
+                <!-- Dynamically populated from GET /api/farms -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="ponds.area">Area (Acres)</label>
+              <input type="number" step="0.1" class="form-input" id="pondArea" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="ponds.depth">Depth (m)</label>
+              <input type="number" step="0.1" class="form-input" id="pondDepth" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" data-i18n="ponds.water_source">Water Source</label>
+            <input type="text" class="form-input" id="pondSource" required placeholder="e.g. RIVER, BOREHOLE">
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="ponds.pond_type">Pond Type</label>
+              <select class="form-select" id="pondType" required>
+                <option value="PRIVATE">Private</option>
+                <option value="PUBLIC">Public</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="ponds.ownership">Ownership</label>
+              <select class="form-select" id="pondOwnership" required>
+                <option value="OWNED">Owned</option>
+                <option value="LEASED">Leased</option>
+                <option value="PUBLIC">Public</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('pondModal')" data-i18n="btn.cancel">Cancel</button>
+          <button type="submit" class="btn btn-accent" data-i18n="btn.save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="api-client.js"></script>
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    let editingPondId = null;
+    let pondList = [];
+    let farmMap = {};
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await initDashboard('ponds', [
+        { href: 'dashboard.html', key: 'nav.dashboard', text: 'Dashboard' },
+        { href: '#', key: 'nav.ponds', text: 'Ponds' }
+      ]);
+      await loadFarmsDropdown();
+      await loadPonds();
+    });
+
+    /**
+     * loadFarmsDropdown()
+     * Fetches real farms from database and populates:
+     *  1. The "Add Pond" modal farm select (#pondFarm)
+     *  2. The farm filter dropdown (#farmFilter) on the table header
+     * API: GET /api/farms
+     * DB:  FARM_T
+     */
+    async function loadFarmsDropdown() {
+      try {
+        const res = await window.apiClient.getFarms();
+        const modalSelect = document.getElementById('pondFarm');
+        const filterSelect = document.getElementById('farmFilter');
+        modalSelect.innerHTML = '';
+        // Keep the "All Farms" first option in filter, then add real farms
+        filterSelect.innerHTML = '<option value="" data-i18n="label.all">All Farms</option>';
+
+        if (res && res.success && res.farms) {
+          res.farms.forEach(f => {
+            farmMap[f.FARM_ID] = f.FARM_NAME;
+            // Add to Add Pond modal dropdown
+            const opt = document.createElement('option');
+            opt.value = f.FARM_ID;
+            opt.textContent = f.FARM_NAME;
+            modalSelect.appendChild(opt);
+            // Also add to farm filter on table header — from real FARM_T data
+            filterSelect.innerHTML += `<option value="${f.FARM_NAME}">${f.FARM_NAME}</option>`;
+          });
+        }
+      } catch(err) {
+        console.error('Error loading farms dropdown:', err);
+      }
+    }
+
+    async function loadPonds() {
+      const tbody = document.querySelector('#pondTable tbody');
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px;">Loading ponds from database...</td></tr>';
+
+      try {
+        const res = await window.apiClient.getPonds();
+        if (res && res.success) {
+          pondList = res.ponds || [];
+          renderPonds(pondList);
+        } else {
+          tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--danger);">Failed to load ponds: ${res.message || 'Error'}</td></tr>`;
+        }
+      } catch (err) {
+        console.error('Error loading ponds:', err);
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:var(--danger);">Error connecting to database.</td></tr>';
+      }
+    }
+
+    function renderPonds(ponds) {
+      const tbody = document.querySelector('#pondTable tbody');
+      tbody.innerHTML = '';
+
+      if (ponds.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px;">No ponds created yet. Click "Add New Pond" to add one.</td></tr>';
+        document.getElementById('totalPondsCount').innerText = '0';
+        document.getElementById('privatePondsCount').innerText = '0';
+        document.getElementById('publicPondsCount').innerText = '0';
+        document.getElementById('pondPaginationInfo').innerText = 'Showing 0 of 0 entries';
+        return;
+      }
+
+      let privateCount = 0;
+      let publicCount = 0;
+
+      ponds.forEach(pond => {
+        const pondId = pond.POND_ID;
+        const name = pond.POND_NAME || 'Unnamed Pond';
+        const farmName = pond.FARM_NAME || farmMap[pond.FARM_ID] || 'Main Farm';
+        const area = parseFloat(pond.AREA_ACRE || 0).toFixed(1);
+        const depth = parseFloat(pond.DEPTH_METERS || 0).toFixed(1);
+        const source = pond.WATER_SOURCE || 'BOREHOLE';
+        const type = String(pond.POND_TYPE || 'PRIVATE').toUpperCase();
+        const count = pond.CURRENT_FISH_COUNT || 0;
+
+        if (type === 'PUBLIC') publicCount++;
+        else privateCount++;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${name}</strong></td>
+          <td class="p-farm">${farmName}</td>
+          <td class="p-area">${area}</td>
+          <td class="p-depth">${depth}</td>
+          <td class="p-source">${source}</td>
+          <td class="p-type"><span class="badge ${type === 'PUBLIC' ? 'badge-accent' : 'badge-success'}">${type}</span></td>
+          <td class="p-owner">OWNED</td>
+          <td>${count}</td>
+          <td><span class="badge badge-success">Active</span></td>
+          <td>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-outline btn-sm" onclick="openEditPondModal(${pondId})">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deletePond(${pondId})">Delete</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      let totalFish = 0;
+      ponds.forEach(p => {
+        totalFish += (p.CURRENT_FISH_COUNT || 0);
+      });
+
+      document.getElementById('totalPondsCount').innerText = ponds.length;
+      document.getElementById('privatePondsCount').innerText = privateCount;
+      document.getElementById('publicPondsCount').innerText = publicCount;
+      const fishEl = document.getElementById('dashPondFishCount');
+      if (fishEl) fishEl.innerText = totalFish.toLocaleString();
+      document.getElementById('pondPaginationInfo').innerText = `Showing ${ponds.length > 0 ? 1 : 0}-${ponds.length} of ${ponds.length} entries`;
+    }
+
+    function openAddPondModal() {
+      editingPondId = null;
+      document.getElementById('pondModalTitle').innerText = 'Add New Pond';
+      document.getElementById('pondForm').reset();
+      openModal('pondModal');
+    }
+
+    function openEditPondModal(pondId) {
+      const p = pondList.find(item => item.POND_ID === pondId);
+      if (!p) return;
+      editingPondId = pondId;
+      document.getElementById('pondModalTitle').innerText = 'Edit Pond';
+      document.getElementById('pondName').value = p.POND_NAME || '';
+      document.getElementById('pondFarm').value = p.FARM_ID || '';
+      document.getElementById('pondArea').value = p.AREA_ACRE || 1.0;
+      document.getElementById('pondDepth').value = p.DEPTH_METERS || 1.5;
+      document.getElementById('pondSource').value = p.WATER_SOURCE || 'BOREHOLE';
+      document.getElementById('pondType').value = p.POND_TYPE || 'PRIVATE';
+      openModal('pondModal');
+    }
+
+    async function savePond(e) {
+      e.preventDefault();
+      const payload = {
+        farmId: parseInt(document.getElementById('pondFarm').value),
+        pondName: document.getElementById('pondName').value,
+        areaAcre: parseFloat(document.getElementById('pondArea').value),
+        depthMeters: parseFloat(document.getElementById('pondDepth').value),
+        waterSource: document.getElementById('pondSource').value,
+        pondType: document.getElementById('pondType').value
+      };
+
+      try {
+        let res;
+        if (editingPondId) {
+          res = await window.apiClient.updatePond(editingPondId, payload);
+        } else {
+          res = await window.apiClient.createPond(payload);
+        }
+
+        if (res && res.success) {
+          closeModal('pondModal');
+          await loadPonds();
+        } else {
+          alert('Error saving pond: ' + (res.message || 'Unknown error'));
+        }
+      } catch (err) {
+        console.error('Error saving pond:', err);
+        alert('Error saving pond: ' + err.message);
+      }
+    }
+
+    async function deletePond(pondId) {
+      if (!confirm('Are you sure you want to delete this pond?')) return;
+      try {
+        const res = await window.apiClient.deletePond(pondId);
+        if (res && res.success) {
+          await loadPonds();
+        } else {
+          alert('Failed to delete pond: ' + (res.message || 'Error'));
+        }
+      } catch (err) {
+        console.error('Error deleting pond:', err);
+        alert('Error deleting pond: ' + err.message);
+      }
+    }
+  </script>
+</body>
+</html>

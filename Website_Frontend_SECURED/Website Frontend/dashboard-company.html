@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Portfolio | Sehdaar LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="nav.company">Company Portfolio</h1>
+            <p style="color: var(--text-secondary); margin-top: 4px;">Global oversight of company farms, registered users, and critical sensor alerts.</p>
+          </div>
+        </div>
+
+        <!-- Stat Cards — Values populated dynamically from database GET /api/settings/company -->
+        <div class="stat-cards" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+          <a href="dashboard-farms.html" class="stat-card stat-card-accent" style="text-decoration:none; cursor:pointer;">
+            <span class="stat-card-label">Monitored Farms</span>
+            <span class="stat-card-value" id="compFarms">--</span>
+          </a>
+          <a href="dashboard-staff.html" class="stat-card stat-card-accent" style="text-decoration:none; cursor:pointer;">
+            <span class="stat-card-label">Registered Staff &amp; Farmers</span>
+            <span class="stat-card-value" id="compFarmers">--</span>
+          </a>
+          <a href="dashboard-alerts.html" class="stat-card stat-card-danger" style="text-decoration:none; cursor:pointer;">
+            <span class="stat-card-label">Unresolved Alerts</span>
+            <span class="stat-card-value" id="compAlerts">--</span>
+          </a>
+          <a href="dashboard-sensors.html" class="stat-card stat-card-success" style="text-decoration:none; cursor:pointer;">
+            <span class="stat-card-label">Active Sensor Probes</span>
+            <span class="stat-card-value" id="compSensors">--</span>
+          </a>
+          <a href="dashboard-devices.html" class="stat-card stat-card-warning" style="text-decoration:none; cursor:pointer;">
+            <span class="stat-card-label">IoT Gateway Devices</span>
+            <span class="stat-card-value" id="compDevices">--</span>
+          </a>
+        </div>
+
+        <div class="grid-2 mt-24">
+          <!-- Critical Alerts Stream — Loaded dynamically from database GET /api/sensors/alerts -->
+          <div class="card" id="critical-alerts">
+            <div class="card-header" style="background:#FEF2F2;">
+              <h2 class="card-title" style="color:#991B1B;">⚠️ Critical Alerts Stream</h2>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap" style="max-height: 250px; overflow-y: auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Source / Farm</th>
+                      <th>Alert Condition</th>
+                      <th>Severity</th>
+                      <th>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="compAlertsBody">
+                    <tr><td colspan="4" style="text-align:center; padding:16px; color:var(--text-secondary);">Loading critical alerts from database...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Company Monitor Form & Farm Details — Loaded dynamically from database GET /api/farms -->
+          <div class="card" id="farms-table">
+            <div class="card-header">
+              <h2 class="card-title">Monitored Farms Registry</h2>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Farm Name</th>
+                      <th>Farm Type</th>
+                      <th>Area (Acres)</th>
+                      <th>Licence No.</th>
+                    </tr>
+                  </thead>
+                  <tbody id="compFarmsBody">
+                    <tr><td colspan="4" style="text-align:center; padding:16px; color:var(--text-secondary);">Loading farms from database...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="api-client.js"></script>
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await checkPageAuth();
+      const roleName = user.roleName || user.ROLE_NAME || '';
+      const roleId = user.roleId || user.ROLE_ID || 2;
+
+      // Role-Based Authorization Guard for Company Portfolio
+      if (roleName !== 'SUPER_ADMIN' && roleId !== 1) {
+        alert('Access Denied: Company Portfolio is restricted to Super Admin accounts only.');
+        window.location.href = 'dashboard.html';
+        return;
+      }
+
+      await initDashboard('company', [
+        { href: 'dashboard.html', key: 'nav.dashboard', text: 'Dashboard' },
+        { href: '#', key: 'nav.company', text: 'Company Portfolio' }
+      ]);
+
+      await loadCompanyMetrics();
+    });
+
+    /**
+     * loadCompanyMetrics()
+     * Fetches real-time portfolio metrics from the backend database for Super Admin overview.
+     * API Endpoint: GET /api/settings/company
+     * DB Tables:    FARM_T, POND_T, LOGIN_T, SENSOR_REF_T, SENSOR_ALERT_T
+     */
+    async function loadCompanyMetrics() {
+      try {
+        const res = await window.apiClient.getCompanyPortfolio();
+        if (res && res.success && res.companyMetrics) {
+          const m = res.companyMetrics;
+          document.getElementById('compFarms').innerText = `${m.monitoredFarms} Farms`;
+          document.getElementById('compFarmers').innerText = `${m.registeredFarmers} Registered`;
+          document.getElementById('compAlerts').innerText = `${m.unresolvedAlerts} Alerts`;
+          document.getElementById('compSensors').innerText = `${m.activeSensors} Sensors`;
+          if (document.getElementById('compDevices')) {
+            document.getElementById('compDevices').innerText = `${m.activeDevices || 0} Devices`;
+          }
+        }
+
+        // Fetch real farms from database (FARM_T)
+        const farmsRes = await window.apiClient.getFarms();
+        const fBody = document.getElementById('compFarmsBody');
+        if (farmsRes && farmsRes.success && farmsRes.farms && farmsRes.farms.length > 0) {
+          fBody.innerHTML = '';
+          farmsRes.farms.forEach(f => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td><a href="dashboard-farms.html" style="font-weight:700; color:var(--accent); text-decoration:underline;">${f.FARM_NAME}</a></td>
+              <td>${f.FARM_TYPE || 'MIXED'}</td>
+              <td>${f.AREA_ACRES || '0.0'}</td>
+              <td>${f.LICENCE_NUMBER || 'LIC-VERIFIED'}</td>
+            `;
+            fBody.appendChild(tr);
+          });
+        } else {
+          fBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:16px; color:var(--text-secondary);">No monitored farms registered in database.</td></tr>';
+        }
+
+        // Fetch real alerts from database (SENSOR_ALERT_T)
+        const alertsRes = await window.apiClient.getSensorAlerts();
+        const aBody = document.getElementById('compAlertsBody');
+        if (alertsRes && alertsRes.success && alertsRes.alerts && alertsRes.alerts.length > 0) {
+          aBody.innerHTML = '';
+          alertsRes.alerts.forEach(a => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td><strong>${a.POND_NAME || 'Farm Site'}</strong></td>
+              <td>${a.ALERT_TYPE || a.SENSOR_NAME || 'Parameter Spike'}</td>
+              <td><span class="badge badge-danger">CRITICAL</span></td>
+              <td>${a.CREATED_ON ? String(a.CREATED_ON).substring(11, 16) : 'Recent'}</td>
+            `;
+            aBody.appendChild(tr);
+          });
+        } else {
+          aBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:16px; color:var(--text-secondary);">No active critical alerts in database.</td></tr>';
+        }
+      } catch (err) {
+        console.warn('Error loading company portfolio metrics:', err);
+      }
+    }
+  </script>
+</body>
+</html>

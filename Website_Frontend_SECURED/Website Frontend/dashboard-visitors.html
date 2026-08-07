@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visitors & Feedback | SEHDAAR LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="visitors.title">Visitors & Feedback</h1>
+          </div>
+          <button class="btn btn-accent" onclick="openAddVisitorModal()" data-i18n="visitors.add">+ Add Visitor</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs" data-tab-group="visitorTabs">
+          <button class="tab active" data-tab="log" onclick="switchTab('visitorTabs', 'log')">Visitor Log (VISITOR_LOG_T)</button>
+          <button class="tab" data-tab="feedback" onclick="switchTab('visitorTabs', 'feedback')">Feedback & Notes (FEEDBACK_T)</button>
+        </div>
+
+        <!-- Visitor Log Tab Content -->
+        <div class="tab-content active" id="tab-log" data-tab-content="visitorTabs">
+          <div class="stat-cards">
+            <div class="stat-card">
+              <span class="stat-card-label">Total Visits logged</span>
+              <span class="stat-card-value" id="totalVisitsCount">--</span>
+            </div>
+            <div class="stat-card stat-card-accent">
+              <span class="stat-card-label">Visits This Month</span>
+              <span class="stat-card-value" id="monthVisitsCount">--</span>
+            </div>
+            <div class="stat-card stat-card-success">
+              <span class="stat-card-label">Commercial Audits</span>
+              <span class="stat-card-value" id="commAuditsCount">--</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="filters-bar">
+                <input type="text" class="filter-input" id="visitorSearch" onkeyup="filterTable('visitorSearch', 'visitorTable')" data-i18n-placeholder="btn.search" placeholder="Search...">
+                <select class="filter-select" id="purposeFilter" onchange="filterTable('purposeFilter', 'visitorTable')">
+                  <option value="" data-i18n="label.all">All Purposes</option>
+                  <option value="COMMERCIAL">Commercial</option>
+                  <option value="REGULATORY">Regulatory</option>
+                  <option value="EDUCATION">Education</option>
+                  <option value="INSPECTION">Inspection</option>
+                  <option value="PERSONAL">Personal</option>
+                </select>
+              </div>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table" id="visitorTable">
+                  <thead>
+                    <tr>
+                      <th data-i18n="visitors.visitor_name">Visitor Name</th>
+                      <th data-i18n="visitors.company">Company</th>
+                      <th data-i18n="staff.contact">Contact</th>
+                      <th data-i18n="visitors.purpose">Purpose</th>
+                      <th data-i18n="label.date">Visit Date</th>
+                      <th data-i18n="visitors.time_in">Time In</th>
+                      <th data-i18n="visitors.time_out">Time Out</th>
+                      <th data-i18n="visitors.host">Host Staff</th>
+                      <th data-i18n="label.notes">Notes</th>
+                      <th data-i18n="label.actions">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- tbody rows generated dynamically by renderVisitorTable() from MySQL VISITOR_LOG_T database table -->
+                    <tr><td colspan="10" style="text-align:center; padding:20px;">Loading visitor records from database...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feedback Tab Content -->
+        <div class="tab-content" id="tab-feedback" data-tab-content="visitorTabs">
+          <div class="card">
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Submitted By</th>
+                      <th data-i18n="label.date">Feedback Date</th>
+                      <th>Visit Reference</th>
+                      <th data-i18n="visitors.feedback_tab">Feedback Note (Free text)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="feedbackBody">
+                    <tr><td colspan="4" style="text-align:center; padding:20px;">Loading feedback records from database...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Visitor Modal -->
+  <div class="modal-overlay" id="visitorModal">
+    <div class="modal" style="max-width: 580px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="visitorModalTitle">Add New Visitor Entry</h3>
+        <button class="modal-close" onclick="closeModal('visitorModal')">&times;</button>
+      </div>
+      <form id="visitorForm" onsubmit="saveVisitor(event)">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="visitors.visitor_name">Visitor Name</label>
+              <input type="text" class="form-input" id="visName" required placeholder="e.g. Rajesh Singh">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="visitors.company">Company / Department</label>
+              <input type="text" class="form-input" id="visComp" required placeholder="e.g. Fisheries Dept">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="staff.contact">Contact Number</label>
+              <input type="tel" class="form-input" id="visPhone" required placeholder="e.g. +91 XXXXX XXXXX">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="visitors.purpose">Purpose of Visit</label>
+              <select class="form-select" id="visPurp" required>
+                <option value="COMMERCIAL">Commercial</option>
+                <option value="REGULATORY">Regulatory</option>
+                <option value="EDUCATION">Education</option>
+                <option value="INSPECTION">Inspection</option>
+                <option value="PERSONAL">Personal</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label class="form-label" data-i18n="label.date">Visit Date</label>
+              <input type="date" class="form-input" id="visDate" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="visitors.time_in">Time In</label>
+              <input type="text" class="form-input" id="visIn" required placeholder="e.g. 10:00 AM">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="visitors.time_out">Time Out</label>
+              <input type="text" class="form-input" id="visOut" required placeholder="e.g. 11:30 AM">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="visitors.host">Host Staff</label>
+              <select class="form-select" id="visHost" required>
+                <!-- Dynamically populated from GET /api/staff -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" data-i18n="label.notes">Notes / Observations</label>
+            <textarea class="form-textarea" id="visNotes" placeholder="Describe the visit..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('visitorModal')" data-i18n="btn.cancel">Cancel</button>
+          <button type="submit" class="btn btn-accent" data-i18n="btn.save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="api-client.js"></script>
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    let activeEditingRow = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await initDashboard('visitors', [
+        { href: 'dashboard.html', key: 'nav.dashboard', text: 'Dashboard' },
+        { href: '#', key: 'nav.visitors', text: 'Visitors & Feedback' }
+      ]);
+      await loadHostStaffDropdown();
+      await loadVisitorsFromDatabase();
+    });
+
+    async function loadHostStaffDropdown() {
+      try {
+        const res = await window.apiClient.getStaff();
+        const hostSelect = document.getElementById('visHost');
+        hostSelect.innerHTML = '<option value="">Select Host Staff...</option>';
+        if (res && res.success && res.staff) {
+          res.staff.forEach(s => {
+            const staffName = s.FULL_NAME || s.DISPLAY_NAME || s.STAFF_NAME || ('Staff #' + s.STAFF_ID);
+            const role = s.DESIGNATION ? ` (${s.DESIGNATION})` : '';
+            hostSelect.innerHTML += `<option value="${s.STAFF_ID}">${staffName}${role}</option>`;
+          });
+        }
+      } catch (err) {
+        console.error('Error loading host staff dropdown:', err);
+      }
+    }
+
+    async function loadVisitorsFromDatabase() {
+      try {
+        const res = await window.apiClient.getVisitors();
+        if (res && res.success && res.visitors) {
+          renderVisitorTable(res.visitors);
+        } else {
+          renderVisitorTable([]);
+        }
+      } catch (err) {
+        console.warn('Error loading visitors:', err);
+        renderVisitorTable([]);
+      }
+    }
+
+    /**
+     * renderVisitorTable(visitors)
+     * Dynamically populates both the Visitor Log table (#visitorTable)
+     * and the Feedback tab (#feedbackBody) using records fetched from MySQL database (VISITOR_LOG_T).
+     */
+    function renderVisitorTable(visitors) {
+      const tbody = document.querySelector('#visitorTable tbody');
+      const fbody = document.getElementById('feedbackBody');
+      if (tbody) tbody.innerHTML = '';
+      if (fbody) fbody.innerHTML = '';
+
+      if (!visitors || visitors.length === 0) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding: 24px; color: var(--text-secondary);">No visitor log records found in database. Click "+ Add Visitor" to record visitor entry.</td></tr>';
+        if (fbody) fbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 24px; color: var(--text-secondary);">No feedback records found in database.</td></tr>';
+        updateCounters(0, 0, 0);
+        return;
+      }
+
+      let count = 0;
+      let monthCount = 0;
+      let commCount = 0;
+      let feedbackCount = 0;
+      const currentMonth = new Date().toISOString().substring(0, 7);
+
+      visitors.forEach(v => {
+        count++;
+        const name = v.VISITOR_NAME || 'Visitor';
+        const comp = v.ORGANIZATION || 'Individual';
+        const phone = v.MOBILE || '--';
+        const purpose = v.PURPOSE || 'COMMERCIAL';
+        const date = v.VISIT_DATE ? String(v.VISIT_DATE).substring(0, 10) : 'Today';
+        const timeIn = v.CHECK_IN_TIME ? String(v.CHECK_IN_TIME) : '—';
+        const timeOut = v.CHECK_OUT_TIME ? String(v.CHECK_OUT_TIME) : '—';
+        const host = v.HOST_STAFF || v.FARM_NAME || 'Staff';
+        const notes = v.NOTES || 'Verified Entry';
+
+        if (date.startsWith(currentMonth)) monthCount++;
+        if (purpose === 'COMMERCIAL') commCount++;
+
+        let badgeClass = 'badge-info';
+        if (purpose === 'INSPECTION') badgeClass = 'badge-warning';
+        if (purpose === 'EDUCATION') badgeClass = 'badge-accent';
+
+        if (tbody) {
+          const tr = document.createElement('tr');
+          tr.dataset.logId = v.LOG_ID;
+          tr.innerHTML = `
+            <td><strong>${name}</strong></td>
+            <td class="v-comp">${comp}</td>
+            <td class="v-phone">${phone}</td>
+            <td class="v-purp"><span class="badge ${badgeClass}">${purpose}</span></td>
+            <td class="v-date">${date}</td>
+            <td class="v-in">${timeIn}</td>
+            <td class="v-out">${timeOut}</td>
+            <td class="v-host">${host}</td>
+            <td class="v-notes">${notes}</td>
+            <td>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-danger btn-sm" onclick="deleteVisitorRecord(${v.LOG_ID}, this)" data-i18n="btn.delete">Delete</button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        }
+
+        if (fbody && v.REMARKS) {
+          feedbackCount++;
+          const ftr = document.createElement('tr');
+          ftr.innerHTML = `
+            <td><strong>${name}</strong></td>
+            <td>${date}</td>
+            <td>${name} (${comp})</td>
+            <td>${v.REMARKS}</td>
+          `;
+          fbody.appendChild(ftr);
+        }
+      });
+
+      if (fbody && feedbackCount === 0) {
+        fbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 24px; color: var(--text-secondary);">No feedback records found in database.</td></tr>';
+      }
+
+      updateCounters(count, monthCount, commCount);
+    }
+
+    async function openAddVisitorModal() {
+      activeEditingRow = null;
+      document.getElementById('visitorModalTitle').textContent = 'Add New Visitor Entry';
+      document.getElementById('visitorForm').reset();
+      document.getElementById('visDate').value = new Date().toISOString().substring(0, 10);
+      await loadHostStaffDropdown();
+      openModal('visitorModal');
+    }
+
+    async function deleteVisitorRecord(logId, btn) {
+      if (confirm('Are you sure you want to delete this visitor record from MySQL database?')) {
+        try {
+          const res = await window.apiClient.deleteVisitor(logId);
+          if (res && res.success) {
+            await loadVisitorsFromDatabase();
+          }
+        } catch (err) {
+          alert('Failed to delete visitor record: ' + err.message);
+        }
+      }
+    }
+
+    async function saveVisitor(e) {
+      e.preventDefault();
+      const name = document.getElementById('visName').value.trim();
+      const comp = document.getElementById('visComp').value.trim();
+      const phone = document.getElementById('visPhone').value.trim();
+      const purpose = document.getElementById('visPurp').value;
+      const date = document.getElementById('visDate').value;
+      const timeIn = document.getElementById('visIn').value.trim();
+      const timeOut = document.getElementById('visOut').value.trim();
+      const hostStaffId = document.getElementById('visHost').value;
+      const notes = document.getElementById('visNotes').value.trim();
+
+      try {
+        const res = await window.apiClient.checkInVisitor({
+          visitorName: name,
+          company: comp,
+          contactNumber: phone,
+          purpose: purpose,
+          visitDate: date,
+          timeIn: timeIn,
+          timeOut: timeOut,
+          hostStaffId: hostStaffId ? parseInt(hostStaffId) : null,
+          notes: notes
+        });
+
+        if (res && res.success) {
+          alert('Visitor entry checked in successfully!');
+          closeModal('visitorModal');
+          await loadVisitorsFromDatabase();
+        } else {
+          alert('Failed to check in visitor: ' + (res.message || 'Error'));
+        }
+      } catch (err) {
+        alert('Failed to check in visitor: ' + err.message);
+      }
+    }
+
+    function updateCounters(total, month, comm) {
+      document.getElementById('totalVisitsCount').innerText = total;
+      document.getElementById('monthVisitsCount').innerText = month;
+      document.getElementById('commAuditsCount').innerText = comm;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile | Sehdaar LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="profile.title">My Profile</h1>
+            <p style="color:var(--text-secondary); margin-top:4px;">Manage your account information, contact details, and business entity type.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-2 mb-24">
+          <!-- Profile Card -->
+          <div class="card">
+            <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+              <h2 class="card-title">ACCOUNT OVERVIEW</h2>
+              <span class="badge badge-primary" id="userRoleBadge">Role Loading...</span>
+            </div>
+            <div class="card-body">
+              <form id="profileForm" onsubmit="handleProfileUpdate(event)">
+                <div class="form-group mb-16">
+                  <label class="form-label">Display Name / Account Owner</label>
+                  <input type="text" class="form-input" id="profileDisplayName" required>
+                </div>
+                
+                <div class="form-group mb-16">
+                  <label class="form-label">Legal Registered Name</label>
+                  <input type="text" class="form-input" id="profileLegalName" placeholder="Full Legal Name">
+                </div>
+
+                <div class="form-group mb-16">
+                  <label class="form-label">Email Address (Login Identity)</label>
+                  <input type="email" class="form-input" id="profileEmail" style="background:#F8FAFC;" readonly>
+                </div>
+
+                <div class="form-group mb-16">
+                  <label class="form-label">Mobile Number (OTP Verification)</label>
+                  <input type="text" class="form-input" id="profileMobile" placeholder="+91 XXXXXXXXXX">
+                </div>
+
+                <div class="form-group mb-16">
+                  <label class="form-label">Entity Type</label>
+                  <select class="form-select" id="profileEntityType">
+                    <option value="INDIVIDUAL">Individual Farmer / Operator</option>
+                    <option value="FARMER">Registered Fish Farmer</option>
+                    <option value="SUPPLIER">Equipment & Feed Supplier</option>
+                    <option value="BUSINESS">Aquaculture Business Entity</option>
+                  </select>
+                </div>
+
+                <div class="form-group mb-16">
+                  <label class="form-label">Address & Location</label>
+                  <textarea class="form-input" id="profileAddress" rows="3" placeholder="Farm / Office Address"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;">💾 Save Profile Changes to Database</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Bank & Identification Info -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">BANKING & VERIFICATION DETAILS</h2>
+            </div>
+            <div class="card-body">
+              <div class="form-group mb-16">
+                <label class="form-label">Bank Name</label>
+                <input type="text" class="form-input" id="profileBankName" placeholder="e.g. State Bank of India">
+              </div>
+
+              <div class="form-group mb-16">
+                <label class="form-label">Bank Account Number</label>
+                <input type="text" class="form-input" id="profileBankAccount" placeholder="Account Number">
+              </div>
+
+              <div class="form-group mb-16">
+                <label class="form-label">Aadhaar / Government ID</label>
+                <input type="text" class="form-input" id="profileAadhaar" style="background:#F8FAFC;" readonly placeholder="Verified ID">
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="api-client.js"></script>
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      initDashboard('profile', [
+        { href: 'dashboard.html', key: 'nav.dashboard', text: 'Dashboard' },
+        { href: '#', key: 'nav.profile', text: 'My Profile' }
+      ]);
+
+      await loadUserProfile();
+    });
+
+    async function loadUserProfile() {
+      try {
+        const res = await window.apiClient.getProfile();
+        if (res.success && res.profile) {
+          const p = res.profile;
+          document.getElementById('profileDisplayName').value = p.DISPLAY_NAME || '';
+          document.getElementById('profileLegalName').value = p.LEGAL_NAME || '';
+          document.getElementById('profileEmail').value = p.LOGIN_EMAIL || p.EMAIL || '';
+          document.getElementById('profileMobile').value = p.MOBILE || '';
+          document.getElementById('profileEntityType').value = p.ENTITY_TYPE || 'INDIVIDUAL';
+          document.getElementById('profileAddress').value = p.ADDRESS || '';
+          document.getElementById('profileBankName').value = p.BANK_NAME || '';
+          document.getElementById('profileBankAccount').value = p.BANK_ACCOUNT_NUMBER || '';
+          document.getElementById('profileAadhaar').value = p.AADHAAR_ID || 'Verified';
+          
+          document.getElementById('userRoleBadge').textContent = 'Role: ' + (p.ROLE_NAME || 'User');
+        }
+      } catch (err) {
+        console.error('Error loading profile:', err);
+      }
+    }
+
+    async function handleProfileUpdate(e) {
+      e.preventDefault();
+      const profileData = {
+        displayName: document.getElementById('profileDisplayName').value,
+        legalName: document.getElementById('profileLegalName').value,
+        mobile: document.getElementById('profileMobile').value,
+        entityType: document.getElementById('profileEntityType').value,
+        address: document.getElementById('profileAddress').value,
+        bankName: document.getElementById('profileBankName').value,
+        bankAccount: document.getElementById('profileBankAccount').value
+      };
+
+      try {
+        const res = await window.apiClient.updateProfile(profileData);
+        if (res.success) {
+          try {
+            const cachedUser = JSON.parse(localStorage.getItem('sehdaar_user') || '{}');
+            cachedUser.displayName = profileData.displayName;
+            localStorage.setItem('sehdaar_user', JSON.stringify(cachedUser));
+            const headerNameEl = document.querySelector('.header-user-name');
+            if (headerNameEl) headerNameEl.textContent = profileData.displayName;
+          } catch(e) {}
+
+          alert('✅ Profile updated and saved to MySQL database successfully!');
+          await loadUserProfile();
+        } else {
+          alert('❌ Update failed: ' + res.message);
+        }
+      } catch (err) {
+        alert('❌ Error updating profile: ' + err.message);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | SEHDAAR LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="nav.dashboard">Dashboard</h1>
+            <p style="color: var(--text-secondary); margin-top: 4px;">
+              <span data-i18n="dash.welcome">Welcome back</span>, <strong id="dashWelcomeName" style="color:var(--text-primary);">User</strong> | <span data-i18n="app.farm_ily">Our Farm-ily</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- 6 Stat Cards — values loaded from backend /api/dashboard/summary -->
+        <div class="stat-cards">
+          <div class="stat-card stat-card-accent">
+            <span class="stat-card-label" data-i18n="dash.total_farms">Total Farms</span>
+            <span class="stat-card-value" id="dashTotalFarms">--</span>
+          </div>
+          <div class="stat-card stat-card-accent">
+            <span class="stat-card-label" data-i18n="dash.total_ponds">Total Ponds</span>
+            <span class="stat-card-value" id="dashTotalPonds">--</span>
+          </div>
+          <div class="stat-card stat-card-success">
+            <span class="stat-card-label" data-i18n="dash.active_sensors">Active Sensors</span>
+            <span class="stat-card-value" id="dashTotalSensors">--</span>
+          </div>
+          <div class="stat-card stat-card-danger">
+            <span class="stat-card-label" data-i18n="dash.active_alerts">Active Alerts</span>
+            <span class="stat-card-value" id="dashActiveAlerts">--</span>
+          </div>
+          <div class="stat-card stat-card-success">
+            <span class="stat-card-label">Active Fish Stock</span>
+            <span class="stat-card-value" id="dashTotalFish">--</span>
+          </div>
+          <div class="stat-card stat-card-accent">
+            <span class="stat-card-label" data-i18n="dash.total_staff">Total Staff</span>
+            <span class="stat-card-value" id="dashTotalStaff">--</span>
+          </div>
+          <div class="stat-card stat-card-warning">
+            <span class="stat-card-label" data-i18n="dash.pending_tasks">Pending Tasks</span>
+            <span class="stat-card-value" id="dashPendingTasks">--</span>
+          </div>
+        </div>
+
+        <!-- Grid 2: Charts -->
+        <div class="grid-2 mb-24">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title" data-i18n="dash.stock_distribution">Fish Stock Distribution</h2>
+            </div>
+            <div class="card-body">
+              <div class="chart-placeholder" id="chartWater"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header" style="flex-direction: column; align-items: flex-start;">
+              <h2 class="card-title" data-i18n="dash.fish_growth">Fish Growth</h2>
+              <span class="card-subtitle" style="font-size: 11.5px; color: var(--text-secondary); margin-top: 4px; line-height: 1.4; display: block;">
+                Actual vs Target compares sampled average fish weight against standard biological growth expectations.
+              </span>
+            </div>
+            <div class="card-body">
+              <div class="chart-placeholder" id="chartGrowth"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid 2: Tables — data loaded from backend APIs -->
+        <div class="grid-2">
+          <!-- Recent Alerts — loaded from GET /api/sensors/alerts -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title" data-i18n="dash.recent_alerts">Recent Alerts</h2>
+              <span class="badge badge-danger" id="dashAlertsBadge">0 Active</span>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="alerts.alert_name">Alert Name</th>
+                      <th data-i18n="nav.sensors">Sensor</th>
+                      <th data-i18n="alerts.severity">Severity</th>
+                      <th data-i18n="alerts.time">Time</th>
+                    </tr>
+                  </thead>
+                  <!-- tbody is populated dynamically by loadDashboardAlerts() -->
+                  <tbody id="dashAlertsBody">
+                    <tr><td colspan="4" style="text-align:center; padding:16px; color:var(--text-secondary);">Loading alerts...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upcoming Tasks — loaded from GET /api/staff/tasks -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title" data-i18n="dash.upcoming_tasks">Upcoming Tasks</h2>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="tasks.job_name">Job Name</th>
+                      <th data-i18n="nav.ponds">Pond</th>
+                      <th data-i18n="tasks.due_date">Due Date</th>
+                      <th data-i18n="label.status">Status</th>
+                    </tr>
+                  </thead>
+                  <!-- tbody is populated dynamically by loadDashboardTasks() -->
+                  <tbody id="dashTasksBody">
+                    <tr><td colspan="4" style="text-align:center; padding:16px; color:var(--text-secondary);">Loading tasks...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Load API client and shared scripts -->
+  <script src="api-client.js"></script>
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    /**
+     * Dashboard Home Page Script
+     * --------------------------
+     * On page load:
+     *   1. Checks user authentication (checkPageAuth via initDashboard)
+     *   2. Fetches summary stats from GET /api/dashboard/summary
+     *   3. Fetches recent alerts from GET /api/sensors/alerts
+     *   4. Fetches pending tasks from GET /api/staff/tasks
+     *
+     * Backend Tables Used:
+     *   - FARM_T, POND_T, SENSOR_REF_T, SENSOR_ALERT_T, STAFF_T,
+     *     BATCH_T, HOUSEKEEPING_T
+     */
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Initialize sidebar, header and authentication guard
+      await initDashboard('dashboard', [
+        { href: '#', key: 'nav.dashboard', text: 'Dashboard' }
+      ]);
+      // Load all dashboard data concurrently for faster rendering
+      await Promise.all([
+        loadDashboardMetrics(),
+        loadDashboardAlerts(),
+        loadDashboardTasks()
+      ]);
+    });
+
+    /**
+     * loadDashboardMetrics()
+     * Fetches summary counts from the backend.
+     * API: GET /api/dashboard/summary
+     * Backend: blueprints/dashboard.py → get_dashboard_summary()
+     * DB Tables: FARM_T, POND_T, SENSOR_REF_T, SENSOR_ALERT_T, STAFF_T, BATCH_T
+     */
+    async function loadDashboardMetrics() {
+      try {
+        // Show the logged-in user's name from localStorage (set by auth)
+        const user = JSON.parse(localStorage.getItem('sehdaar_user') || '{}');
+        const userName = user.displayName || user.DISPLAY_NAME || 'User';
+        const welcomeEl = document.getElementById('dashWelcomeName');
+        if (welcomeEl) welcomeEl.innerText = userName;
+
+        // Fetch summary counts from backend
+        const res = await window.apiClient.getSummary();
+        if (res && res.success && res.summary) {
+          const s = res.summary;
+          // Update all stat card values from real database counts
+          document.getElementById('dashTotalFarms').innerText = s.totalFarms || 0;
+          document.getElementById('dashTotalPonds').innerText = s.totalPonds || 0;
+          document.getElementById('dashTotalSensors').innerText = s.totalSensors || 0;
+          document.getElementById('dashActiveAlerts').innerText = s.activeAlerts || 0;
+          const fishEl = document.getElementById('dashTotalFish');
+          if (fishEl) fishEl.innerText = (s.totalFish || 0).toLocaleString();
+          document.getElementById('dashTotalStaff').innerText = s.totalStaff || 0;
+        }
+      } catch (err) {
+        console.error('Error fetching dashboard summary:', err);
+      }
+    }
+
+    /**
+     * loadDashboardAlerts()
+     * Fetches the latest open sensor alerts from the database.
+     * API: GET /api/sensors/alerts
+     * Backend: blueprints/sensors.py → get_sensor_alerts()
+     * DB Tables: SENSOR_ALERT_T, SENSOR_REF_T, POND_T
+     */
+    async function loadDashboardAlerts() {
+      const tbody = document.getElementById('dashAlertsBody');
+      try {
+        const res = await window.apiClient.getSensorAlerts();
+        // Filter to only show OPEN (unresolved) alerts
+        const alerts = (res && res.alerts ? res.alerts : []).filter(a => a.STATUS === 'OPEN').slice(0, 5);
+
+        // Update the "X Active" badge count
+        const badge = document.getElementById('dashAlertsBadge');
+        if (badge) badge.textContent = `${alerts.length} Active`;
+
+        // Update pending tasks counter with alert count if needed
+        document.getElementById('dashPendingTasks').innerText = alerts.length;
+
+        if (alerts.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:16px; color:var(--text-secondary);">No active alerts. All sensors normal.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = '';
+        alerts.forEach(alert => {
+          // Map alert type / message to a display name
+          const name = alert.MESSAGE || alert.ALERT_TYPE || 'Sensor Alert';
+          const sensor = alert.SENSOR_NAME || 'Unknown Sensor';
+          const pond = alert.POND_NAME ? ` (${alert.POND_NAME})` : '';
+          const triggerVal = alert.TRIGGER_VALUE ? `${alert.TRIGGER_VALUE} ${alert.UNIT || ''}` : '';
+
+          // Format the timestamp from DB
+          let timeStr = '—';
+          if (alert.TRIGGERED_ON) {
+            const d = new Date(alert.TRIGGERED_ON);
+            timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          }
+
+          // Determine severity badge color
+          const severity = alert.ALERT_TYPE && alert.ALERT_TYPE.includes('CRITICAL') ? 'CRITICAL' : 'WARNING';
+          const badgeClass = severity === 'CRITICAL' ? 'badge-danger' : 'badge-warning';
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${name}${triggerVal ? ` <small style="color:var(--muted)">(${triggerVal})</small>` : ''}</td>
+            <td>${sensor}${pond}</td>
+            <td><span class="badge ${badgeClass}">${severity}</span></td>
+            <td>${timeStr}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Error fetching dashboard alerts:', err);
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--danger);">Failed to load alerts.</td></tr>';
+      }
+    }
+
+    /**
+     * loadDashboardTasks()
+     * Fetches upcoming/pending tasks from the database.
+     * API: GET /api/staff/tasks
+     * Backend: blueprints/staff.py → get_tasks()
+     * DB Tables: HOUSEKEEPING_T, STAFF_T, POND_T, FARM_T
+     */
+    async function loadDashboardTasks() {
+      const tbody = document.getElementById('dashTasksBody');
+      try {
+        const res = await window.apiClient.getTasks();
+        // Show only PENDING or IN_PROGRESS tasks, up to 5
+        const tasks = (res && res.tasks ? res.tasks : [])
+          .filter(t => t.STATUS === 'PENDING' || t.STATUS === 'IN_PROGRESS')
+          .slice(0, 5);
+
+        // Update pending tasks stat card count
+        document.getElementById('dashPendingTasks').innerText = tasks.length;
+
+        if (tasks.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:16px; color:var(--text-secondary);">No pending tasks. All caught up!</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = '';
+        tasks.forEach(task => {
+          const title = task.JOB_TITLE || 'Field Task';
+          const pond = task.POND_NAME || task.FARM_NAME || '—';
+          const dueDate = task.DUE_DATE ? String(task.DUE_DATE).split('T')[0] : '—';
+          const status = task.STATUS || 'PENDING';
+
+          // Color-code status badges
+          let badgeClass = 'badge-warning';
+          if (status === 'COMPLETED') badgeClass = 'badge-success';
+          else if (status === 'IN_PROGRESS') badgeClass = 'badge-accent';
+          else if (status === 'OVERDUE') badgeClass = 'badge-danger';
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${title}</td>
+            <td>${pond}</td>
+            <td>${dueDate}</td>
+            <td><span class="badge ${badgeClass}">${status}</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error('Error fetching dashboard tasks:', err);
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--danger);">Failed to load tasks.</td></tr>';
+      }
+    }
+  </script>
+</body>
+</html>

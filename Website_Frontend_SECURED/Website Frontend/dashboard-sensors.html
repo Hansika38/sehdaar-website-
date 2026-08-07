@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sensors | SEHDAAR LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="sensors.title">Sensor Registry</h1>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-accent" onclick="openSensorModal('add')" id="addSensorBtn">+ Add Sensor Probe</button>
+            <button class="btn btn-outline" onclick="openSensorTypeModal('add')" id="addSensorTypeBtn">+ Add Sensor Type</button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs" data-tab-group="sensorTabs">
+          <button class="tab active" data-tab="sensors" onclick="switchTab('sensorTabs', 'sensors')">Sensors (SENSOR_REF_T)</button>
+          <button class="tab" data-tab="areas" onclick="switchTab('sensorTabs', 'areas')">Measurement Areas (SENSOR_AREA_T)</button>
+          <button class="tab" data-tab="types" onclick="switchTab('sensorTabs', 'types')">Sensor Types (SENSOR_TYPE_T)</button>
+        </div>
+
+        <!-- Sensors Tab — loaded from GET /api/sensors -->
+        <div class="tab-content active" id="tab-sensors" data-tab-content="sensorTabs">
+          <div class="card">
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table" id="sensorTable">
+                  <thead>
+                    <tr>
+                      <th data-i18n="sensors.sensor_name">Sensor Name</th>
+                      <th data-i18n="sensors.type">Type</th>
+                      <th>Unit</th>
+                      <th data-i18n="nav.ponds">Pond</th>
+                      <th data-i18n="sensors.device">Farm</th>
+                      <th data-i18n="label.status">Status</th>
+                      <th data-i18n="label.actions">Actions</th>
+                    </tr>
+                  </thead>
+                  <!-- Rows generated dynamically by renderSensors() from database data -->
+                  <tbody>
+                    <tr><td colspan="7" style="text-align:center; padding:20px;">Loading sensors from backend database...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Measurement Areas Tab — loaded from backend -->
+        <div class="tab-content" id="tab-areas" data-tab-content="sensorTabs">
+          <div class="card">
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table" id="areasTable">
+                  <thead>
+                    <tr>
+                      <th data-i18n="label.name">Area Name</th>
+                      <th data-i18n="label.notes">Description</th>
+                    </tr>
+                  </thead>
+                  <tbody id="areasBody">
+                    <tr><td colspan="2" style="text-align:center; padding:20px;">Loading areas...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sensor Types Tab — loaded from backend -->
+        <div class="tab-content" id="tab-types" data-tab-content="sensorTabs">
+          <div class="card">
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table" id="typesTable">
+                  <thead>
+                    <tr>
+                      <th data-i18n="sensors.type">Type Name</th>
+                      <th data-i18n="sensors.unit">Unit</th>
+                      <th>Min Possible</th>
+                      <th>Max Possible</th>
+                      <th data-i18n="label.actions">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="typesBody">
+                    <tr><td colspan="5" style="text-align:center; padding:20px;">Loading sensor types...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Sensor Modal -->
+  <div class="modal-overlay" id="sensorModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="sensorModalTitle">Add New Sensor Probe</h3>
+        <button class="modal-close" onclick="closeModal('sensorModal')">&times;</button>
+      </div>
+      <form id="sensorForm" onsubmit="saveSensor(event)">
+        <input type="hidden" id="editSensorId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" data-i18n="sensors.sensor_name">Sensor Name</label>
+            <input type="text" class="form-input" id="sensorName" required placeholder="e.g. Pond A Upper Temp">
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label class="form-label" data-i18n="sensors.type">Sensor Type</label>
+              <!-- Populated dynamically from SENSOR_TYPE_T via backend -->
+              <select class="form-select" id="sensorType" required>
+                <option value="Temperature">Temperature</option>
+                <option value="Dissolved Oxygen">Dissolved Oxygen</option>
+                <option value="pH">pH Level</option>
+                <option value="Turbidity">Turbidity</option>
+                <option value="Salinity">Salinity</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Assign to Pond & Farm</label>
+              <select class="form-select" id="sensorPondSelect">
+                <option value="">Loading ponds...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="label.status">Status</label>
+              <select class="form-select" id="sensorStatus">
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('sensorModal')" data-i18n="btn.cancel">Cancel</button>
+          <button type="submit" class="btn btn-accent" data-i18n="btn.save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Sensor Type Modal -->
+  <div class="modal-overlay" id="sensorTypeModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="sensorTypeModalTitle">Add New Sensor Type</h3>
+        <button class="modal-close" onclick="closeModal('sensorTypeModal')">&times;</button>
+      </div>
+      <form id="sensorTypeForm" onsubmit="saveSensorType(event)">
+        <input type="hidden" id="editSensorTypeId">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Type Name</label>
+              <input type="text" class="form-input" id="typeName" required placeholder="e.g. Temperature">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Measurement Unit</label>
+              <input type="text" class="form-input" id="typeUnit" required placeholder="e.g. °C, pH, mg/L">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Min Possible Value</label>
+              <input type="number" step="0.01" class="form-input" id="typeMin" placeholder="e.g. 0.0">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Max Possible Value</label>
+              <input type="number" step="0.01" class="form-input" id="typeMax" placeholder="e.g. 100.0">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description / Notes</label>
+            <input type="text" class="form-input" id="typeDesc" placeholder="e.g. Water temperature probe range">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('sensorTypeModal')">Cancel</button>
+          <button type="submit" class="btn btn-accent">Save Type</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Load api-client.js first to enable all API methods -->
+  <script src="api-client.js"></script>
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    /**
+     * Sensor Registry Page Script
+     * ----------------------------
+     * Displays real sensor data from the MySQL database.
+     * Previously showed 7 hardcoded sensor rows. Now fully dynamic.
+     *
+     * Backend APIs used:
+     *   GET    /api/sensors          → Lists all sensors (SENSOR_REF_T, SENSOR_TYPE_T, POND_T, FARM_T)
+     *   POST   /api/sensors          → Register a new sensor
+     *   PUT    /api/sensors/:id      → Update sensor info
+     *   DELETE /api/sensors/:id      → Remove a sensor
+     *   GET    /api/sensors/devices  → List IoT gateway devices (DEVICE_T)
+     */
+
+    // Full sensor list from DB — used for editing and filtering
+    let sensorList = [];
+    let sensorTypeList = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Initialize sidebar, header and auth guard
+      await initDashboard('sensors', [
+        { href: 'dashboard.html', key: 'nav.dashboard', text: 'Dashboard' },
+        { href: '#', key: 'nav.sensors', text: 'Sensors' }
+      ]);
+      // Load all sensor data from database
+      await loadSensors();
+    });
+
+    /**
+     * loadSensors()
+     * Fetches all sensor records from the database and renders the table.
+     * API: GET /api/sensors
+     * DB:  SENSOR_REF_T joined with SENSOR_TYPE_T, SENSOR_AREA_T, POND_T, FARM_T
+     */
+    async function loadSensors() {
+      const tbody = document.querySelector('#sensorTable tbody');
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;">Loading sensors from backend database...</td></tr>';
+
+      try {
+        const res = await window.apiClient.getSensors();
+        if (res && res.success) {
+          sensorList = res.sensors || [];
+          renderSensors(sensorList);
+          await loadSensorTypes();
+        } else {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--danger);">Failed to load sensors: ${res.message || 'Error'}</td></tr>`;
+        }
+      } catch (err) {
+        console.error('Error loading sensors:', err);
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--danger);">Error connecting to backend database.</td></tr>';
+      }
+    }
+
+    /**
+     * renderSensors(sensors)
+     * Renders sensor data from the database into the sensors table.
+     * Each sensor row shows name, type, unit, pond, farm, and status.
+     *
+     * @param {Array} sensors - Array of sensor objects from SENSOR_REF_T
+     */
+    function renderSensors(sensors) {
+      const tbody = document.querySelector('#sensorTable tbody');
+      tbody.innerHTML = '';
+
+      if (!sensors || sensors.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;">No sensors registered in database. Click "+ Add Sensor Probe" to register one.</td></tr>';
+        return;
+      }
+
+      sensors.forEach(s => {
+        const sId = s.SENSOR_ID;
+        const name = s.SENSOR_NAME || 'Unnamed Sensor';
+        const type = s.SENSOR_TYPE || '—';        // From SENSOR_TYPE_T.SENSOR_TYPE_NAME
+        const unit = s.UNIT || '—';               // From SENSOR_TYPE_T.UNIT
+        const pond = s.POND_NAME || '—';          // From POND_T.POND_NAME
+        const farm = s.FARM_NAME || '—';          // From FARM_T.FARM_NAME
+        const status = s.STATUS || 'INACTIVE';    // Computed from SENSOR_REF_T.ENABLED
+
+        const badgeClass = status === 'ACTIVE' ? 'badge-success' : 'badge-neutral';
+
+        const tr = document.createElement('tr');
+        tr.id = `sensor-row-${sId}`;
+        tr.innerHTML = `
+          <td class="s-name"><strong>${name}</strong></td>
+          <td class="s-type">${type}</td>
+          <td>${unit}</td>
+          <td class="s-area">${pond}</td>
+          <td class="s-device">${farm}</td>
+          <td class="s-status"><span class="badge ${badgeClass}">${status}</span></td>
+          <td>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-outline btn-sm" onclick="openSensorModal('edit', ${sId})" data-i18n="btn.edit">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteSensor(${sId})" data-i18n="btn.delete">Delete</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /**
+     * loadSensorTypes()
+     * Fetches sensor types from SENSOR_TYPE_T and renders the Types tab & Modal dropdown.
+     */
+    async function loadSensorTypes() {
+      const typesBody = document.getElementById('typesBody');
+      const areasBody = document.getElementById('areasBody');
+
+      try {
+        const res = await window.apiClient.getSensorTypes();
+        if (res && res.success && res.sensorTypes) {
+          sensorTypeList = res.sensorTypes;
+        } else {
+          sensorTypeList = [];
+        }
+      } catch (err) {
+        console.warn('Could not fetch sensor types from API:', err);
+        sensorTypeList = [];
+      }
+
+      // Populate sensor type dropdown in sensorModal dynamically
+      const sensorTypeSelect = document.getElementById('sensorType');
+      if (sensorTypeSelect && sensorTypeList.length > 0) {
+        sensorTypeSelect.innerHTML = '';
+        sensorTypeList.forEach(t => {
+          sensorTypeSelect.innerHTML += `<option value="${t.SENSOR_TYPE_NAME}">${t.SENSOR_TYPE_NAME} (${t.UNIT || ''})</option>`;
+        });
+      }
+
+      if (!sensorTypeList || sensorTypeList.length === 0) {
+        typesBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px;">No sensor types registered. Click "+ Add Sensor Type" to create one.</td></tr>';
+      } else {
+        typesBody.innerHTML = '';
+        sensorTypeList.forEach(t => {
+          const typeId = t.SENSOR_TYPE_ID;
+          const minVal = t.MIN_POSSIBLE_VALUE !== null ? t.MIN_POSSIBLE_VALUE : '—';
+          const maxVal = t.MAX_POSSIBLE_VALUE !== null ? t.MAX_POSSIBLE_VALUE : '—';
+          typesBody.innerHTML += `<tr>
+            <td><strong>${t.SENSOR_TYPE_NAME || '—'}</strong></td>
+            <td>${t.UNIT || '—'}</td>
+            <td>${minVal}</td>
+            <td>${maxVal}</td>
+            <td>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-outline btn-sm" onclick="openSensorTypeModal('edit', ${typeId})">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteSensorType(${typeId})">Delete</button>
+              </div>
+            </td>
+          </tr>`;
+        });
+      }
+
+      // Extract unique ponds/areas from sensor list for Areas tab
+      const ponds = [...new Set(sensorList.map(s => s.POND_NAME).filter(Boolean))];
+      if (ponds.length === 0) {
+        areasBody.innerHTML = '<tr><td colspan="2" style="text-align:center; padding:20px;">No measurement areas found.</td></tr>';
+      } else {
+        areasBody.innerHTML = '';
+        ponds.forEach(p => {
+          areasBody.innerHTML += `<tr><td><strong>${p}</strong></td><td>Sensor measurement area for ${p}</td></tr>`;
+        });
+      }
+    }
+
+    async function loadPondsForSensorModal() {
+      try {
+        const res = await window.apiClient.getPonds();
+        const select = document.getElementById('sensorPondSelect');
+        if (select) {
+          select.innerHTML = '<option value="">Auto Assign Default Pond</option>';
+          if (res && res.success && res.ponds) {
+            res.ponds.forEach(p => {
+              select.innerHTML += `<option value="${p.POND_ID}">${p.POND_NAME} (${p.FARM_NAME || 'Farm'})</option>`;
+            });
+          }
+        }
+      } catch (err) {
+        console.error('Error loading ponds dropdown for sensors:', err);
+      }
+    }
+
+    /**
+     * openSensorModal(mode, sId)
+     * Opens the Add or Edit sensor modal.
+     * @param {string} mode - 'add' or 'edit'
+     * @param {number} sId  - SENSOR_ID (only for edit mode)
+     */
+    async function openSensorModal(mode, sId = null) {
+      const modalTitle = document.getElementById('sensorModalTitle');
+      const form = document.getElementById('sensorForm');
+      form.reset();
+      await loadPondsForSensorModal();
+
+      if (mode === 'add') {
+        modalTitle.innerText = 'Add New Sensor Probe';
+        document.getElementById('editSensorId').value = '';
+      } else if (mode === 'edit' && sId) {
+        modalTitle.innerText = 'Edit Sensor Settings';
+        document.getElementById('editSensorId').value = sId;
+        const sensor = sensorList.find(s => s.SENSOR_ID === sId);
+        if (sensor) {
+          document.getElementById('sensorName').value = sensor.SENSOR_NAME || '';
+          document.getElementById('sensorType').value = sensor.SENSOR_TYPE || 'Temperature';
+          document.getElementById('sensorStatus').value = sensor.STATUS || 'ACTIVE';
+          if (sensor.POND_ID) {
+            document.getElementById('sensorPondSelect').value = sensor.POND_ID;
+          }
+        }
+      }
+      openModal('sensorModal');
+    }
+
+    /**
+     * openSensorTypeModal(mode, typeId)
+     * Opens Add or Edit modal for Sensor Types.
+     */
+    function openSensorTypeModal(mode, typeId = null) {
+      const modalTitle = document.getElementById('sensorTypeModalTitle');
+      const form = document.getElementById('sensorTypeForm');
+      form.reset();
+
+      if (mode === 'add') {
+        modalTitle.innerText = 'Add New Sensor Type';
+        document.getElementById('editSensorTypeId').value = '';
+      } else if (mode === 'edit' && typeId) {
+        modalTitle.innerText = 'Edit Sensor Type';
+        document.getElementById('editSensorTypeId').value = typeId;
+        const t = sensorTypeList.find(item => item.SENSOR_TYPE_ID === typeId);
+        if (t) {
+          document.getElementById('typeName').value = t.SENSOR_TYPE_NAME || '';
+          document.getElementById('typeUnit').value = t.UNIT || '';
+          document.getElementById('typeMin').value = t.MIN_POSSIBLE_VALUE !== null ? t.MIN_POSSIBLE_VALUE : '';
+          document.getElementById('typeMax').value = t.MAX_POSSIBLE_VALUE !== null ? t.MAX_POSSIBLE_VALUE : '';
+          document.getElementById('typeDesc').value = t.DESCRIPTION || '';
+        }
+      }
+      openModal('sensorTypeModal');
+    }
+
+    /**
+     * saveSensor(event)
+     * Handles form submit for Add and Edit sensor operations.
+     */
+    async function saveSensor(e) {
+      e.preventDefault();
+      const sId = document.getElementById('editSensorId').value;
+      const selectedType = document.getElementById('sensorType').value;
+      const pondIdVal = document.getElementById('sensorPondSelect').value;
+      const typeObj = sensorTypeList.find(t => t.SENSOR_TYPE_NAME === selectedType);
+
+      const payload = {
+        sensorName: document.getElementById('sensorName').value.trim(),
+        sensorType: selectedType,
+        pondId: pondIdVal ? parseInt(pondIdVal) : null,
+        status: document.getElementById('sensorStatus').value,
+        unit: typeObj ? typeObj.UNIT : '—'
+      };
+
+      try {
+        let res;
+        if (sId) {
+          res = await window.apiClient.updateSensor(sId, payload);
+        } else {
+          res = await window.apiClient.createSensor(payload);
+        }
+
+        if (res && res.success) {
+          closeModal('sensorModal');
+          await loadSensors();
+        } else {
+          alert('Save failed: ' + (res.message || 'Error'));
+        }
+      } catch (err) {
+        alert('Error saving sensor: ' + err.message);
+      }
+    }
+
+    /**
+     * saveSensorType(event)
+     * Handles form submit for Add and Edit Sensor Type operations.
+     */
+    async function saveSensorType(e) {
+      e.preventDefault();
+      const typeId = document.getElementById('editSensorTypeId').value;
+
+      const payload = {
+        typeName: document.getElementById('typeName').value.trim(),
+        unit: document.getElementById('typeUnit').value.trim(),
+        minPossible: document.getElementById('typeMin').value,
+        maxPossible: document.getElementById('typeMax').value,
+        description: document.getElementById('typeDesc').value.trim()
+      };
+
+      try {
+        let res;
+        if (typeId) {
+          res = await window.apiClient.updateSensorType(typeId, payload);
+        } else {
+          res = await window.apiClient.createSensorType(payload);
+        }
+
+        if (res && res.success) {
+          closeModal('sensorTypeModal');
+          await loadSensorTypes();
+        } else {
+          alert('Save failed: ' + (res.message || 'Error'));
+        }
+      } catch (err) {
+        alert('Error saving sensor type: ' + err.message);
+      }
+    }
+
+    /**
+     * deleteSensor(sId)
+     * Deletes a sensor probe from the database.
+     */
+    async function deleteSensor(sId) {
+      if (!confirm('Are you sure you want to remove this sensor from the database?')) return;
+      try {
+        const res = await window.apiClient.deleteSensor(sId);
+        if (res && res.success) {
+          await loadSensors();
+        } else {
+          alert('Delete failed: ' + (res.message || 'Error'));
+        }
+      } catch (err) {
+        alert('Error deleting sensor: ' + err.message);
+      }
+    }
+
+    /**
+     * deleteSensorType(typeId)
+     * Deletes a sensor type from SENSOR_TYPE_T.
+     */
+    async function deleteSensorType(typeId) {
+      if (!confirm('Are you sure you want to delete this sensor type?')) return;
+      try {
+        const res = await window.apiClient.deleteSensorType(typeId);
+        if (res && res.success) {
+          await loadSensorTypes();
+        } else {
+          alert('Delete failed: ' + (res.message || 'Error'));
+        }
+      } catch (err) {
+        alert('Error deleting sensor type: ' + err.message);
+      }
+    }
+  </script>
+</body>
+</html>
