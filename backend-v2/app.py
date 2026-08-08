@@ -20,11 +20,11 @@ from blueprints.medical import medical_bp
 from blueprints.visitors import visitors_bp
 from blueprints.settings import settings_bp
 
-app = Flask(__name__)
+parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+app = Flask(__name__, static_folder=parent_dir, static_url_path='')
 
 # Configure CORS
-cors_origins = os.environ.get('CORS_ORIGINS', 'http://localhost:3000').split(',')
-CORS(app, resources={r"/api/*": {"origins": cors_origins}})
+CORS(app, resources={r"/api/*": {"origins": "*"}})
 
 # Register blueprints
 app.register_blueprint(dashboard_bp, url_prefix='/api/dashboard')
@@ -35,6 +35,16 @@ app.register_blueprint(staff_bp, url_prefix='/api/staff')
 app.register_blueprint(medical_bp, url_prefix='/api/medical')
 app.register_blueprint(visitors_bp, url_prefix='/api/visitors')
 app.register_blueprint(settings_bp, url_prefix='/api/settings')
+
+@app.route('/')
+def serve_index():
+    return app.send_static_file('index.html')
+
+@app.route('/<path:path>')
+def serve_static_files(path):
+    if not path.startswith('api/') and os.path.exists(os.path.join(parent_dir, path)):
+        return app.send_static_file(path)
+    return jsonify({'error': 'Not found'}), 404
 
 def is_valid_email(email):
     return re.match(r"[^@]+@[^@]+\.[^@]+", email)

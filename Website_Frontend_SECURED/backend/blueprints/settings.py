@@ -103,7 +103,12 @@ def get_company_portfolio():
             active_devices = 0
 
         try:
-            a_res = execute_query("SELECT COUNT(*) as cnt FROM SENSOR_ALERT_T WHERE STATUS = 'OPEN'", fetchone=True)
+            # SECURITY FIX / BUG FIX (Round 2): SENSOR_ALERT_T has no STATUS
+            # column (it's a threshold-definition table — MIN_VALUE/MAX_VALUE/
+            # SEVERITY). Actual breach events with an acknowledgement state
+            # live in SENSOR_INCIDENT_T.ACKNOWLEDGED, so this always threw and
+            # silently fell back to 0 via the except below.
+            a_res = execute_query("SELECT COUNT(*) as cnt FROM SENSOR_INCIDENT_T WHERE ACKNOWLEDGED = 0", fetchone=True)
             unresolved_alerts = a_res.get('cnt', 0) if a_res else 0
         except Exception:
             unresolved_alerts = 0
@@ -169,6 +174,15 @@ def update_user_role_admin(target_login_id):
         return jsonify({'success': False, 'message': 'Role ID is required.'}), 400
 
     try:
+        # SECURITY FIX (Round 2): roleId used to be applied straight to
+        # LOGIN_T with no validation — a malformed or out-of-range value
+        # (or one crafted to match a role never meant to be assignable this
+        # way) would be written as-is. Now checked against the real role
+        # catalogue before it's applied.
+        valid_role = execute_query("SELECT ROLE_ID FROM LOGIN_ROLE_T WHERE ROLE_ID = %s", (role_id,), fetchone=True)
+        if not valid_role:
+            return jsonify({'success': False, 'message': 'Invalid role ID.'}), 400
+
         execute_query("UPDATE LOGIN_T SET ROLE_ID = %s, ENABLED = %s WHERE LOGIN_ID = %s", (role_id, enabled, target_login_id))
         if entity_type:
             execute_query("UPDATE USER_T SET ENTITY_TYPE = %s WHERE LOGIN_ID = %s", (entity_type, target_login_id))

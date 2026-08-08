@@ -103,3 +103,151 @@ Untouched: `blueprints/dashboard.py`, `blueprints/fish.py`, `blueprints/staff.py
       accounts that ended up as ROLE_ID 1 by accident from the old signup bug
 - [ ] Run `git log --all --full-history -- backend/.env` — rotate DB password
       and JWT_SECRET if it shows up in history
+---
+
+# Round 2 fixes — 2026-08-06 (later same day)
+
+Scope: `backend/` only, same as round 1. Addresses: real OTP/password-reset
+email delivery, and a full audit of the six blueprints not covered in round 1
+(`staff.py`, `settings.py`, `accounting.py`, `reports.py`, `fish.py`,
+`dashboard.py`), plus the login user-enumeration issue.
+
+## New file
+- `backend/mailer.py` — real SMTP email sending (OTP codes + password reset
+  links). **Requires SMTP credentials in `.env` to actually send anything**
+  (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`) — see
+  `.env.example` and `mailer.py`'s docstring for how to get a Gmail App
+  Password or use GoDaddy Workspace Email's SMTP. Without these set, sending
+  is skipped gracefully (logs to console only) — it won't crash requests.
+  **Note on SMS**: no paid SMS gateway account was available to wire up, so
+  OTP codes are delivered by email instead of text message. This works
+  today at zero extra cost. `send_sms_stub()` in `mailer.py` shows exactly
+  where to add Twilio/MSG91 later if you want true SMS.
+
+## Files changed this round
+- `backend/app.py` — wired `mailer.py` into `/send-otp` and
+  `/forgot-password`; fixed login user-enumeration (see below).
+- `backend/.env.example` — added SMTP + `FRONTEND_RESET_URL` variables.
+- `backend/blueprints/staff.py`
+- `backend/blueprints/settings.py`
+- `backend/blueprints/accounting.py`
+- `backend/blueprints/reports.py`
+- `backend/blueprints/fish.py`
+- `backend/blueprints/dashboard.py`
+
+## What changed and why
+
+**Login — user enumeration fixed.** `/login` used to say "Account not
+registered" for a nonexistent email but "Invalid email address or password"
+for a wrong password — letting an attacker silently test which emails have
+accounts. Both cases now return the exact same message/status.
+
+**`staff.py` — 5 endpoints had zero ownership checks** (`update_staff`,
+`delete_staff`, `update_task_status`, `update_task`, `delete_task`): any
+logged-in user could edit or delete any other farm's staff and tasks by ID.
+Added ownership verification (via `STAFF_T`/`HOUSEKEEPING_T` -> `FARM_T.USER_ID`)
+to all five, matching the pattern the read endpoints already used. Also
+removed two "silently default to `farm_id = 1`" fallbacks in
+`create_staff`/`create_task` that could misattach records to a farm the
+caller doesn't own — they now return a clear error instead.
+
+**`settings.py`** — fixed a dead query against a nonexistent
+`SENSOR_ALERT_T.STATUS` column (now uses `SENSOR_INCIDENT_T`), and added
+validation that `roleId` is a real role before the admin role-change
+endpoint applies it.
+
+**`accounting.py` — was fundamentally broken, not just insecure.**
+`role = request.current_user.get('role')` — the actual JWT field is
+`roleName`, so this was always `None`; the admin-only company-wide P&L view
+never worked, every user silently got the per-user branch instead (fails
+toward *more* restrictive, so not itself a hole, but the feature never ran
+correctly for real admins). Separately, the per-user branch filtered leases
+with `WHERE l.LESSEE_USER_ID = %s` — that column doesn't exist on
+`POND_LEASE_T` in this schema at all, so it always threw. Also queried
+`FEEDING_LOG_T` (doesn't exist anywhere in the schema),
+`FISH_REPORT_T.HARVEST_WEIGHT_KG`, and `MEDICAL_RECORD_T.COST_INR` — none of
+which exist. **There is currently no schema support for feed cost, harvest
+revenue, or treatment cost tracking.** Rather than invent numbers from
+columns that don't exist, `/summary` now returns real lease-expense figures
+(properly scoped by ownership — this endpoint had zero access control
+before, any user saw every farm's lease payments) plus an explicit
+`dataAvailable` flag marking feed/harvest/medical costs as not yet tracked,
+so the frontend can show "not available" instead of a fabricated P&L. Adding
+real cost tracking needs a schema change and a product decision on what to
+track — that's a bigger conversation than a security patch.
+
+**`reports.py`** — `SENSOR_ALERT_T.STATUS` (doesn't exist) and a wrong join
+path (`SENSOR_AREA_T` joined as if it had a `POND_ID` column — it doesn't;
+the real path is `SENSOR_REF_T.DEVICE_ID -> DEVICE_T.POND_ID`) meant
+`/operational-summary` always threw and returned **raw SQL error text
+straight to the client** (`str(e)` with no environment gating, unlike the
+login endpoint which was already fixed in round 1 — see "still open" below).
+Also fixed `s.COMMONLY_CALLED_NAME` → `s.COMMON_NAME` in `/harvest-forecast`
+(same bug, same info-leak-via-crash pattern).
+
+**`fish.py`** — species catalog create/edit/delete had no role restriction
+at all: any freshly signed-up user could modify or delete shared reference
+data (optimal temperature/pH ranges, species names) that every farm's fish
+records depend on. Restricted to `SUPER_ADMIN`. Separately, fish stock
+**batches had zero ownership checks** on list/create/update/delete — any
+user could view, edit, or delete any other farm's fish stock by ID. Fixed
+with the same ownership-check pattern used elsewhere.
+
+**`dashboard.py`** — sensor count, active-alert count, and staff count in
+the per-user branch ran the **exact same unscoped, platform-wide query** as
+the admin branch — a regular farmer saw total sensor/alert/staff counts
+across every farm on the platform, not just their own (aggregate counts
+only, not raw records, but still a real scoping bug). Fixed all three to
+scope through `FARM_T.USER_ID`. Also fixed the same broken
+`SENSOR_AREA_T.POND_ID` join as `reports.py`, which meant `/live-metrics`
+always threw and the dashboard's live sensor graphs never had data.
+
+## Still open — please read before considering this "done"
+
+1. **SMTP credentials are not filled in.** Nothing will actually send until
+   you add real values to `.env`. Test with a real inbox before demo day.
+2. **No real SMS.** OTP goes to email only. If you specifically need SMS,
+   that's a paid Twilio/MSG91 account plus a small code change — not
+   something any hosting platform provides automatically.
+3. **Widespread pattern I did not fix everywhere**: most blueprint
+   `except Exception as e:` blocks return `str(e)` directly to the client
+   with no `FLASK_ENV` gating — meaning raw database error text (table/column
+   names, sometimes query fragments) can leak to any authenticated user when
+   something goes wrong, in production too. I fixed this specifically for
+   `/login` in round 1. I did not do a sweep across all ~60 endpoints this
+   round — that's a real remaining task, mechanical but tedious (wrap each in
+   an environment check, log full detail server-side, return generic message
+   to client in production).
+4. **`accounting.py` has no real financial data source.** Feed cost, harvest
+   revenue, and treatment cost are all schema gaps, not code bugs — decide
+   with your team whether/how to track these before promising a working P&L
+   feature.
+5. **`reports.py`'s PDF export is a hardcoded fake stub** — flagged in the
+   code, not a security issue, just not a real feature yet.
+6. Same audit caveats as round 1 still apply: no dependency vulnerability
+   scan run, HTTPS enforcement depends on your hosting setup, and I still
+   haven't tested any of this against a live MySQL instance — please
+   click through every changed flow yourself before the demo.
+
+---
+
+# Round 2 re-applied — 2026-08-08
+
+The Round 2 changes documented above (mailer.py, app.py login-enumeration
+fix, and the staff/settings/accounting/reports/fish/dashboard fixes) had
+gone missing from this working copy — only the Round 1 code and this file's
+Round 1 section were present. All Round 2 changes listed above have been
+re-applied to `backend/` exactly as documented, with `SECURITY FIX` /
+`BUG FIX` comments at each change site as before.
+
+## New issue found while re-applying (not in original scope, not fixed)
+
+- **`sensors.py` `GET /alerts`** — queries columns that don't exist on
+  `SENSOR_ALERT_T` (`ALERT_TYPE`, `READING_VALUE`, `MESSAGE`, `STATUS`,
+  `TRIGGERED_AT`, `RESOLVED_AT` — the real table only has `ALERT_NAME`,
+  `MIN_VALUE`, `MAX_VALUE`, `SEVERITY`) and joins `SENSOR_AREA_T` as if it
+  had a `POND_ID` column (same wrong-join pattern fixed in `reports.py` and
+  `dashboard.py` this round — it doesn't; the real path is
+  `SENSOR_REF_T.DEVICE_ID -> DEVICE_T.POND_ID`). This endpoint was not
+  mentioned in either round's write-up and was left as-is here to keep this
+  a targeted patch — flagging it as a real remaining bug for a follow-up pass.

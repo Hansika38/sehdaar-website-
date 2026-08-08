@@ -161,37 +161,18 @@ def verify_otp(submitted_otp, stored_hash):
 # SECTION 3: JWT TOKEN MANAGEMENT
 # ===========================================================================
 
-def create_token(payload_data):
+def create_token(payload_data, role_id=None):
     """
     Create a signed JWT token containing user identity and role.
-    
-    Parameters:
-        payload_data (dict): Must contain at minimum:
-            - loginId (int)
-            - userId (int)
-            - email (str)
-            - roleId (int)
-            - roleName (str)
-    
-    Returns:
-        str: Encoded JWT token string.
-    
-    Token Payload Example:
-        {
-            "loginId": 5,
-            "userId": 12,
-            "email": "farmer@test.com",
-            "roleId": 2,
-            "roleName": "FARMER",
-            "displayName": "Rajesh Kumar",
-            "mobile": "+919876543210",
-            "iat": 1722700000,          (issued at)
-            "exp": 1722786400           (expires at — 24 hours later)
-        }
     """
+    if isinstance(payload_data, dict):
+        data = dict(payload_data)
+    else:
+        data = {'loginId': payload_data, 'roleId': role_id or 5}
+        
     now = datetime.now(timezone.utc)
     payload = {
-        **payload_data,
+        **data,
         'iat': now,
         'exp': now + timedelta(hours=JWT_EXPIRY_HOURS),
     }

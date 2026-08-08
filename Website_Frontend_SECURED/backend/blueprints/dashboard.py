@@ -49,13 +49,36 @@ def get_dashboard_summary():
             """, (user_id,), fetchone=True)
             ponds_count = (res.get('count') or res.get('COUNT') or 0) if res else 0
 
-            sens_res = execute_query("SELECT COUNT(*) as count FROM SENSOR_REF_T WHERE ENABLED = 1", fetchone=True)
+            # SECURITY FIX (Round 2): sensors_count, active_alerts, and
+            # staff_count in this branch used to run the exact same
+            # unscoped, platform-wide query as the admin branch above — a
+            # regular farmer saw total sensor/alert/staff counts across
+            # every farm on the platform, not just their own. Now scoped
+            # through FARM_T.USER_ID like farms_count/ponds_count already were.
+            sens_res = execute_query("""
+                SELECT COUNT(*) as count FROM SENSOR_REF_T s
+                JOIN DEVICE_T d ON s.DEVICE_ID = d.DEVICE_ID
+                JOIN POND_T p ON d.POND_ID = p.POND_ID
+                JOIN FARM_T f ON p.FARM_ID = f.FARM_ID
+                WHERE s.ENABLED = 1 AND f.USER_ID = %s
+            """, (user_id,), fetchone=True)
             sensors_count = (sens_res.get('count') or sens_res.get('COUNT') or 0) if sens_res else 0
 
-            res = execute_query("SELECT COUNT(*) as count FROM SENSOR_ALERT_T WHERE ENABLED = 1", fetchone=True)
+            res = execute_query("""
+                SELECT COUNT(*) as count FROM SENSOR_ALERT_T sa
+                JOIN SENSOR_REF_T s ON sa.SENSOR_ID = s.SENSOR_ID
+                JOIN DEVICE_T d ON s.DEVICE_ID = d.DEVICE_ID
+                JOIN POND_T p ON d.POND_ID = p.POND_ID
+                JOIN FARM_T f ON p.FARM_ID = f.FARM_ID
+                WHERE sa.ENABLED = 1 AND f.USER_ID = %s
+            """, (user_id,), fetchone=True)
             active_alerts = (res.get('count') or res.get('COUNT') or 0) if res else 0
 
-            st_res = execute_query("SELECT COUNT(*) as count FROM STAFF_T WHERE ENABLED = 1", fetchone=True)
+            st_res = execute_query("""
+                SELECT COUNT(*) as count FROM STAFF_T s
+                JOIN FARM_T f ON s.FARM_ID = f.FARM_ID
+                WHERE s.ENABLED = 1 AND f.USER_ID = %s
+            """, (user_id,), fetchone=True)
             staff_count = (st_res.get('count') or st_res.get('COUNT') or 0) if st_res else 0
 
             res = execute_query("""
@@ -89,6 +112,12 @@ def get_live_metrics():
     is_admin = (user.get('roleName') == 'SUPER_ADMIN' or user.get('roleId') == 1 or user.get('ROLE_ID') == 1)
 
     try:
+        # BUG FIX (Round 2): SENSOR_AREA_T has no POND_ID column (it's just
+        # a position catalogue — "Upper Surface" / "Mid Water Column" /
+        # etc), so this join always failed silently and /live-metrics never
+        # returned any rows, meaning the dashboard's live sensor graphs
+        # never had data. The real path from a sensor to its pond is
+        # SENSOR_REF_T.DEVICE_ID -> DEVICE_T.POND_ID.
         if is_admin:
             metrics = execute_query("""
                 SELECT 
@@ -102,8 +131,8 @@ def get_live_metrics():
                 FROM SENSOR_REALTIME_T r
                 JOIN SENSOR_REF_T s ON r.SENSOR_ID = s.SENSOR_ID
                 LEFT JOIN SENSOR_TYPE_T st ON s.SENSOR_TYPE_ID = st.SENSOR_TYPE_ID
-                LEFT JOIN SENSOR_AREA_T a ON s.SENSOR_AREA_ID = a.AREA_ID
-                LEFT JOIN POND_T p ON a.POND_ID = p.POND_ID
+                LEFT JOIN DEVICE_T d ON s.DEVICE_ID = d.DEVICE_ID
+                LEFT JOIN POND_T p ON d.POND_ID = p.POND_ID
                 ORDER BY r.RECORDED_AT DESC LIMIT 100
             """, fetchall=True)
         else:
@@ -119,8 +148,8 @@ def get_live_metrics():
                 FROM SENSOR_REALTIME_T r
                 JOIN SENSOR_REF_T s ON r.SENSOR_ID = s.SENSOR_ID
                 LEFT JOIN SENSOR_TYPE_T st ON s.SENSOR_TYPE_ID = st.SENSOR_TYPE_ID
-                LEFT JOIN SENSOR_AREA_T a ON s.SENSOR_AREA_ID = a.AREA_ID
-                LEFT JOIN POND_T p ON a.POND_ID = p.POND_ID
+                LEFT JOIN DEVICE_T d ON s.DEVICE_ID = d.DEVICE_ID
+                LEFT JOIN POND_T p ON d.POND_ID = p.POND_ID
                 LEFT JOIN FARM_T f ON p.FARM_ID = f.FARM_ID
                 WHERE f.USER_ID = %s
                 ORDER BY r.RECORDED_AT DESC LIMIT 100

@@ -79,7 +79,12 @@ def create_staff():
             if user_farms:
                 farm_id = user_farms['FARM_ID']
             else:
-                farm_id = 1
+                # SECURITY FIX (Round 2): this used to silently fall back to
+                # farm_id = 1, which could misattach a new staff record to a
+                # farm the caller doesn't own (and may not even be theirs at
+                # all) if they had no farm of their own yet. Now returns a
+                # clear error instead of guessing.
+                return jsonify({'success': False, 'message': 'No farm found for your account. Create a farm first, or specify farmId.'}), 400
 
         staff_id = execute_query("""
             INSERT INTO STAFF_T (FIRST_NAME, LAST_NAME, DESIGNATION, CONTACT_NUMBER, EMAIL, FARM_ID, STAFF_TYPE, JOIN_DATE, ENABLED)
@@ -102,6 +107,20 @@ def update_staff(staff_id):
     email = data.get('email', '').strip()
     farm_id = data.get('farmId')
     staff_type = data.get('staffType', 'WORKER').strip()
+    user = request.current_user
+    is_admin = (user.get('roleName') == 'SUPER_ADMIN')
+
+    # SECURITY FIX (Round 2): this endpoint had no ownership check at all —
+    # any logged-in user could edit any other farm's staff by ID. Now
+    # verifies the staff member's farm belongs to the requester, unless
+    # they're SUPER_ADMIN.
+    if not is_admin:
+        owned = execute_query("""
+            SELECT s.STAFF_ID FROM STAFF_T s JOIN FARM_T f ON s.FARM_ID = f.FARM_ID
+            WHERE s.STAFF_ID = %s AND f.USER_ID = %s
+        """, (staff_id, user.get('userId')), fetchone=True)
+        if not owned:
+            return jsonify({'success': False, 'message': 'Staff member not found or access denied.'}), 403
 
     try:
         execute_query("""
@@ -119,6 +138,19 @@ def update_staff(staff_id):
 @token_required
 def delete_staff(staff_id):
     """Delete a staff member."""
+    user = request.current_user
+    is_admin = (user.get('roleName') == 'SUPER_ADMIN')
+
+    # SECURITY FIX (Round 2): no ownership check at all — any logged-in user
+    # could delete any other farm's staff by ID.
+    if not is_admin:
+        owned = execute_query("""
+            SELECT s.STAFF_ID FROM STAFF_T s JOIN FARM_T f ON s.FARM_ID = f.FARM_ID
+            WHERE s.STAFF_ID = %s AND f.USER_ID = %s
+        """, (staff_id, user.get('userId')), fetchone=True)
+        if not owned:
+            return jsonify({'success': False, 'message': 'Staff member not found or access denied.'}), 403
+
     try:
         execute_query("DELETE FROM STAFF_T WHERE STAFF_ID = %s", (staff_id,))
         return jsonify({'success': True, 'message': 'Staff member deleted.'}), 200
@@ -213,7 +245,10 @@ def create_task():
             if user_farms:
                 farm_id = user_farms['FARM_ID']
             else:
-                farm_id = 1
+                # SECURITY FIX (Round 2): was silently defaulting to
+                # farm_id = 1, which could misattach a task to a farm the
+                # caller doesn't own. Now returns a clear error instead.
+                return jsonify({'success': False, 'message': 'No farm found for your account. Create a farm first, or provide a pondId/farmId.'}), 400
 
         # Check if logged in user has a corresponding STAFF_ID in STAFF_T
         assigned_by_staff_id = None
@@ -236,7 +271,19 @@ def update_task_status(job_id):
     """Update job task status."""
     data = request.get_json() or {}
     status = data.get('status', 'PENDING').upper()
-    user_id = request.current_user.get('userId')
+    user = request.current_user
+    user_id = user.get('userId')
+    is_admin = (user.get('roleName') == 'SUPER_ADMIN')
+
+    # SECURITY FIX (Round 2): no ownership check at all — any logged-in user
+    # could update the status of any other farm's task by ID.
+    if not is_admin:
+        owned = execute_query("""
+            SELECT h.HK_ID FROM HOUSEKEEPING_T h JOIN FARM_T f ON h.FARM_ID = f.FARM_ID
+            WHERE h.HK_ID = %s AND f.USER_ID = %s
+        """, (job_id, user_id), fetchone=True)
+        if not owned:
+            return jsonify({'success': False, 'message': 'Task not found or access denied.'}), 403
 
     try:
         # Check if logged in user has a corresponding STAFF_ID in STAFF_T via LOGIN_ID
@@ -287,7 +334,19 @@ def update_task(job_id):
     pond_id = data.get('pondId')
     due_date = data.get('dueDate')
     status = (data.get('status') or 'PENDING').upper()
-    user_id = request.current_user.get('userId')
+    user = request.current_user
+    user_id = user.get('userId')
+    is_admin = (user.get('roleName') == 'SUPER_ADMIN')
+
+    # SECURITY FIX (Round 2): no ownership check at all — any logged-in user
+    # could edit any other farm's task by ID.
+    if not is_admin:
+        owned = execute_query("""
+            SELECT h.HK_ID FROM HOUSEKEEPING_T h JOIN FARM_T f ON h.FARM_ID = f.FARM_ID
+            WHERE h.HK_ID = %s AND f.USER_ID = %s
+        """, (job_id, user_id), fetchone=True)
+        if not owned:
+            return jsonify({'success': False, 'message': 'Task not found or access denied.'}), 403
 
     try:
         staff_id_val = None
@@ -324,6 +383,19 @@ def update_task(job_id):
 @token_required
 def delete_task(job_id):
     """Delete a task."""
+    user = request.current_user
+    is_admin = (user.get('roleName') == 'SUPER_ADMIN')
+
+    # SECURITY FIX (Round 2): no ownership check at all — any logged-in user
+    # could delete any other farm's task by ID.
+    if not is_admin:
+        owned = execute_query("""
+            SELECT h.HK_ID FROM HOUSEKEEPING_T h JOIN FARM_T f ON h.FARM_ID = f.FARM_ID
+            WHERE h.HK_ID = %s AND f.USER_ID = %s
+        """, (job_id, user.get('userId')), fetchone=True)
+        if not owned:
+            return jsonify({'success': False, 'message': 'Task not found or access denied.'}), 403
+
     try:
         execute_query("DELETE FROM HOUSEKEEPING_T WHERE HK_ID = %s", (job_id,))
         return jsonify({'success': True, 'message': 'Task deleted.'}), 200

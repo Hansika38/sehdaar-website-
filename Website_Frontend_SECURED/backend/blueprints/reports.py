@@ -13,11 +13,23 @@ def get_operational_summary():
         role_cat, user_id, staff_id = get_user_role_context(user_ctx)
         login_id = user_ctx.get('loginId')
 
+        # BUG FIX (Round 2): two problems here previously made this endpoint
+        # always throw (caught by the except below, so the client only ever
+        # saw a raw SQL error — see the "still open" note in
+        # SECURITY_FIXES_APPLIED.md about str(e) not being environment-gated
+        # everywhere yet):
+        #   1. SENSOR_ALERT_T has no STATUS column — it's a threshold
+        #      definition table. Actual breach/acknowledgement state lives
+        #      in SENSOR_INCIDENT_T.ACKNOWLEDGED.
+        #   2. SENSOR_AREA_T was joined as if it had a POND_ID column — it
+        #      doesn't (it's just a position catalogue: "Upper Surface" /
+        #      "Mid Water Column" / etc). The real path from a sensor to its
+        #      pond is SENSOR_REF_T.DEVICE_ID -> DEVICE_T.POND_ID.
         if role_cat == 'SUPER_ADMIN':
             farms = (execute_query("SELECT COUNT(*) as cnt FROM FARM_T", fetchone=True) or {}).get('cnt', 0)
             ponds = (execute_query("SELECT COUNT(*) as cnt FROM POND_T", fetchone=True) or {}).get('cnt', 0)
             total_fish = (execute_query("SELECT COUNT(*) as cnt FROM FISH_T WHERE CURRENT_STATUS = 'ALIVE'", fetchone=True) or {}).get('cnt', 0)
-            alerts = (execute_query("SELECT COUNT(*) as cnt FROM SENSOR_ALERT_T WHERE STATUS = 'OPEN'", fetchone=True) or {}).get('cnt', 0)
+            alerts = (execute_query("SELECT COUNT(*) as cnt FROM SENSOR_INCIDENT_T WHERE ACKNOWLEDGED = 0", fetchone=True) or {}).get('cnt', 0)
         else:
             farms = (execute_query("SELECT COUNT(*) as cnt FROM FARM_T WHERE USER_ID = %s OR CREATED_BY = %s", (user_id, login_id), fetchone=True) or {}).get('cnt', 0)
             ponds = (execute_query("""
@@ -32,12 +44,12 @@ def get_operational_summary():
                 WHERE b.CURRENT_STATUS = 'ALIVE' AND (f.USER_ID = %s OR f.CREATED_BY = %s)
             """, (user_id, login_id), fetchone=True) or {}).get('cnt', 0)
             alerts = (execute_query("""
-                SELECT COUNT(*) as cnt FROM SENSOR_ALERT_T sa
-                JOIN SENSOR_REF_T s ON sa.SENSOR_ID = s.SENSOR_ID
-                JOIN SENSOR_AREA_T a ON s.SENSOR_AREA_ID = a.AREA_ID
-                JOIN POND_T p ON a.POND_ID = p.POND_ID
+                SELECT COUNT(*) as cnt FROM SENSOR_INCIDENT_T i
+                JOIN SENSOR_REF_T s ON i.SENSOR_ID = s.SENSOR_ID
+                JOIN DEVICE_T d ON s.DEVICE_ID = d.DEVICE_ID
+                JOIN POND_T p ON d.POND_ID = p.POND_ID
                 JOIN FARM_T f ON p.FARM_ID = f.FARM_ID
-                WHERE sa.STATUS = 'OPEN' AND (f.USER_ID = %s OR f.CREATED_BY = %s)
+                WHERE i.ACKNOWLEDGED = 0 AND (f.USER_ID = %s OR f.CREATED_BY = %s)
             """, (user_id, login_id), fetchone=True) or {}).get('cnt', 0)
 
         return jsonify({
@@ -61,12 +73,15 @@ def get_harvest_forecast():
         role_cat, user_id, staff_id = get_user_role_context(user_ctx)
         login_id = user_ctx.get('loginId')
 
+        # BUG FIX (Round 2): was COALESCE(s.COMMONLY_CALLED_NAME, 'Tilapia')
+        # — COMMONLY_CALLED_NAME doesn't exist on FISH_SPECIES_T (the real
+        # column is COMMON_NAME), so this always fell back to "Tilapia".
         if role_cat == 'SUPER_ADMIN':
             forecast = execute_query("""
                 SELECT 
                     f.FISH_ID,
                     p.POND_NAME,
-                    COALESCE(s.COMMONLY_CALLED_NAME, 'Tilapia') as SPECIES_NAME,
+                    COALESCE(s.COMMON_NAME, 'Tilapia') as SPECIES_NAME,
                     f.DATE_OF_INTRODUCTION,
                     f.CURRENT_STATUS
                 FROM FISH_T f
@@ -79,7 +94,7 @@ def get_harvest_forecast():
                 SELECT 
                     f.FISH_ID,
                     p.POND_NAME,
-                    COALESCE(s.COMMONLY_CALLED_NAME, 'Tilapia') as SPECIES_NAME,
+                    COALESCE(s.COMMON_NAME, 'Tilapia') as SPECIES_NAME,
                     f.DATE_OF_INTRODUCTION,
                     f.CURRENT_STATUS
                 FROM FISH_T f

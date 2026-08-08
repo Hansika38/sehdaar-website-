@@ -13,6 +13,8 @@ from security import (
     hash_password, verify_password, hash_otp,
     generate_jwt, decode_jwt, token_required
 )
+# Round 2 fix: real OTP/reset-link email delivery — see mailer.py
+from mailer import send_otp_email, send_password_reset_email
 
 # Import Blueprints
 from blueprints.dashboard import dashboard_bp
@@ -232,8 +234,14 @@ def login():
             WHERE LOWER(l.LOGIN_EMAIL) = %s
         """, (email,), fetchone=True)
 
+        # SECURITY FIX (Round 2 — user enumeration): a nonexistent email used
+        # to return "Account not registered..." while a wrong password
+        # returned "Invalid email address or password." — two different
+        # messages let an attacker silently test which emails have accounts
+        # on this platform before attempting to brute-force a password. Both
+        # cases now return the exact same message and status code.
         if not user:
-            return jsonify({'success': False, 'message': 'Account not registered. Please create an account first.'}), 401
+            return jsonify({'success': False, 'message': 'Invalid email address or password.'}), 401
 
         if not user.get('ENABLED', True):
             return jsonify({'success': False, 'message': 'Account is disabled. Please contact system administrator.'}), 403
@@ -301,7 +309,7 @@ def send_otp():
 
     try:
         user = execute_query("""
-            SELECT l.LOGIN_ID, l.ENABLED, u.MOBILE 
+            SELECT l.LOGIN_ID, l.LOGIN_EMAIL, l.ENABLED, u.MOBILE, u.DISPLAY_NAME
             FROM USER_T u
             JOIN LOGIN_T l ON u.LOGIN_ID = l.LOGIN_ID
             WHERE u.MOBILE LIKE %s
@@ -324,9 +332,11 @@ def send_otp():
 
         log_security_event('OTP_SENT', f"OTP sent to {clean_phone}", login_id=user['LOGIN_ID'])
 
-        print("\n========================================")
-        print(f"[OTP GENERATED] Phone: {clean_phone} | OTP Code: {otp_code}")
-        print("========================================\n")
+        # Round 2 fix: this used to only print to the console. No paid SMS
+        # gateway was available to wire up, so the OTP is delivered by email
+        # instead — see mailer.py. If SMTP isn't configured yet, send_email()
+        # falls back to console logging on its own, so nothing here breaks.
+        send_otp_email(user.get('LOGIN_EMAIL'), otp_code, user.get('DISPLAY_NAME'))
 
         # SECURITY FIX: this used to return the real OTP code in the API
         # response on every single call ('debugOtp': otp_code) — anyone
@@ -370,11 +380,11 @@ def forgot_password():
     password change happens only via POST /api/auth/reset-password, which
     requires that exact token.
 
-    NOTE: this does not send an email/SMS yet — no email/SMS provider
-    credentials were available to wire up. Until you connect one (e.g.
-    SendGrid/Twilio), 'debugResetToken' is only returned in development so
-    you can test the flow locally; wire up real delivery before relying on
-    this in production.
+    Round 2 fix: the reset link is now actually emailed via mailer.py (see
+    that file for required SMTP_* env vars). 'debugResetToken' is still
+    returned in development so you can test the flow locally without a real
+    mailbox; in any other environment it is omitted and the token only goes
+    out through the email.
     """
     data = request.get_json() or {}
     identity = data.get('identity', '').strip()
@@ -415,12 +425,10 @@ def forgot_password():
 
         log_security_event('FORGOT_PASSWORD', f"Password reset requested for {user['LOGIN_EMAIL']}", login_id=user['LOGIN_ID'])
 
-        print("\n========================================")
-        print(f"[PASSWORD RESET TOKEN] Email: {user['LOGIN_EMAIL']} | Token: {reset_token}")
-        print("========================================\n")
+        # Round 2 fix: actually email the reset link now instead of only
+        # printing the token to the server console — see mailer.py.
+        send_password_reset_email(user.get('LOGIN_EMAIL'), reset_token, user.get('DISPLAY_NAME'))
 
-        # TODO(production): email/SMS a link containing this token, e.g.
-        #   https://yourapp.com/reset-password.html?token={reset_token}
         response_body = {
             'success': True,
             'message': 'If an account matches that email or mobile number, password reset instructions have been sent.'

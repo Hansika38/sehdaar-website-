@@ -1,6 +1,6 @@
 from flask import Blueprint, jsonify, request
 from db import execute_query
-from security import token_required
+from security import token_required, role_required
 
 fish_bp = Blueprint('fish', __name__)
 
@@ -33,8 +33,13 @@ def get_species():
 
 @fish_bp.route('/species', methods=['POST'])
 @token_required
+@role_required('SUPER_ADMIN')
 def create_species():
-    """Add a new species to FISH_SPECIES_T."""
+    """Add a new species to FISH_SPECIES_T.
+    SECURITY FIX (Round 2): this had no role restriction at all — any
+    freshly signed-up user could modify shared reference data (optimal
+    temperature/pH ranges, species names) that every farm's fish records
+    depend on. Restricted to SUPER_ADMIN."""
     data = request.get_json() or {}
     common_name = data.get('commonName', '').strip()
     scientific_name = data.get('scientificName', '').strip()
@@ -65,8 +70,11 @@ def create_species():
 
 @fish_bp.route('/species/<int:species_id>', methods=['PUT'])
 @token_required
+@role_required('SUPER_ADMIN')
 def update_species(species_id):
-    """Update fish species details."""
+    """Update fish species details.
+    SECURITY FIX (Round 2): no role restriction — restricted to SUPER_ADMIN,
+    same reasoning as create_species above."""
     data = request.get_json() or {}
     common_name = data.get('commonName', '').strip()
     scientific_name = data.get('scientificName', '').strip()
@@ -93,8 +101,11 @@ def update_species(species_id):
 
 @fish_bp.route('/species/<int:species_id>', methods=['DELETE'])
 @token_required
+@role_required('SUPER_ADMIN')
 def delete_species(species_id):
-    """Delete or soft-delete a species from FISH_SPECIES_T."""
+    """Delete or soft-delete a species from FISH_SPECIES_T.
+    SECURITY FIX (Round 2): no role restriction — restricted to SUPER_ADMIN,
+    same reasoning as create_species above."""
     try:
         # Check if species is linked to any batches in BATCH_T
         batch_check = execute_query(
@@ -122,22 +133,47 @@ def delete_species(species_id):
 @fish_bp.route('/batches', methods=['GET'])
 @token_required
 def get_fish_batches():
-    """List active fish stocking batches across ponds."""
+    """List active fish stocking batches, scoped by user role.
+    SECURITY FIX (Round 2): had zero ownership checks — any user could view
+    every farm's fish stock batches. Same scoping pattern used elsewhere
+    (POND_T -> FARM_T.USER_ID), with SUPER_ADMIN seeing everything."""
+    user = request.current_user
+    user_id = user.get('userId')
+    is_admin = (user.get('roleName') == 'SUPER_ADMIN')
+
     try:
-        batches = execute_query("""
-            SELECT 
-                b.BATCH_ID,
-                b.POND_ID,
-                p.POND_NAME,
-                s.COMMON_NAME as SPECIES_NAME,
-                b.QUANTITY as INITIAL_QUANTITY,
-                b.QUANTITY as CURRENT_QUANTITY,
-                COALESCE(DATE_FORMAT(b.BATCH_DATE, '%%Y-%%m-%%d'), DATE_FORMAT(b.CREATED_ON, '%%Y-%%m-%%d'), '—') as STOCKING_DATE
-            FROM BATCH_T b
-            LEFT JOIN POND_T p ON b.POND_ID = p.POND_ID
-            LEFT JOIN FISH_SPECIES_T s ON b.SPECIES_ID = s.SPECIES_ID
-            ORDER BY b.BATCH_ID DESC
-        """, fetchall=True)
+        if is_admin:
+            batches = execute_query("""
+                SELECT 
+                    b.BATCH_ID,
+                    b.POND_ID,
+                    p.POND_NAME,
+                    s.COMMON_NAME as SPECIES_NAME,
+                    b.QUANTITY as INITIAL_QUANTITY,
+                    b.QUANTITY as CURRENT_QUANTITY,
+                    COALESCE(DATE_FORMAT(b.BATCH_DATE, '%%Y-%%m-%%d'), DATE_FORMAT(b.CREATED_ON, '%%Y-%%m-%%d'), '—') as STOCKING_DATE
+                FROM BATCH_T b
+                LEFT JOIN POND_T p ON b.POND_ID = p.POND_ID
+                LEFT JOIN FISH_SPECIES_T s ON b.SPECIES_ID = s.SPECIES_ID
+                ORDER BY b.BATCH_ID DESC
+            """, fetchall=True)
+        else:
+            batches = execute_query("""
+                SELECT 
+                    b.BATCH_ID,
+                    b.POND_ID,
+                    p.POND_NAME,
+                    s.COMMON_NAME as SPECIES_NAME,
+                    b.QUANTITY as INITIAL_QUANTITY,
+                    b.QUANTITY as CURRENT_QUANTITY,
+                    COALESCE(DATE_FORMAT(b.BATCH_DATE, '%%Y-%%m-%%d'), DATE_FORMAT(b.CREATED_ON, '%%Y-%%m-%%d'), '—') as STOCKING_DATE
+                FROM BATCH_T b
+                JOIN POND_T p ON b.POND_ID = p.POND_ID
+                JOIN FARM_T f ON p.FARM_ID = f.FARM_ID
+                LEFT JOIN FISH_SPECIES_T s ON b.SPECIES_ID = s.SPECIES_ID
+                WHERE f.USER_ID = %s
+                ORDER BY b.BATCH_ID DESC
+            """, (user_id,), fetchall=True)
         return jsonify({'success': True, 'batches': batches or []}), 200
     except Exception as e:
         print(f"Error fetching batches: {e}")
@@ -148,15 +184,28 @@ def get_fish_batches():
 def create_batch():
     """
     Add a new fish stocking batch to BATCH_T.
+    SECURITY FIX (Round 2): had zero ownership check — any user could add a
+    batch to any pond, including one they don't own. Now verifies the pond
+    belongs to the requester, unless they're SUPER_ADMIN.
     """
     data = request.get_json() or {}
     species_id = data.get('speciesId')
     pond_id = data.get('pondId')
     initial_qty = data.get('initialQuantity', 0)
     stocking_date = data.get('stockingDate')
+    user = request.current_user
+    is_admin = (user.get('roleName') == 'SUPER_ADMIN')
 
     if not pond_id or not species_id:
         return jsonify({'success': False, 'message': 'Pond ID and Species ID are required.'}), 400
+
+    if not is_admin:
+        owned = execute_query("""
+            SELECT p.POND_ID FROM POND_T p JOIN FARM_T f ON p.FARM_ID = f.FARM_ID
+            WHERE p.POND_ID = %s AND f.USER_ID = %s
+        """, (pond_id, user.get('userId')), fetchone=True)
+        if not owned:
+            return jsonify({'success': False, 'message': 'Pond not found or access denied.'}), 403
 
     try:
         batch_id = execute_query("""
@@ -173,10 +222,24 @@ def create_batch():
 def update_batch(batch_id):
     """
     Update an existing fish stocking batch in BATCH_T.
+    SECURITY FIX (Round 2): had zero ownership check — any user could edit
+    any other farm's fish stock batch by ID.
     """
     data = request.get_json() or {}
     initial_qty = data.get('initialQuantity')
     stocking_date = data.get('stockingDate')
+    user = request.current_user
+    is_admin = (user.get('roleName') == 'SUPER_ADMIN')
+
+    if not is_admin:
+        owned = execute_query("""
+            SELECT b.BATCH_ID FROM BATCH_T b
+            JOIN POND_T p ON b.POND_ID = p.POND_ID
+            JOIN FARM_T f ON p.FARM_ID = f.FARM_ID
+            WHERE b.BATCH_ID = %s AND f.USER_ID = %s
+        """, (batch_id, user.get('userId')), fetchone=True)
+        if not owned:
+            return jsonify({'success': False, 'message': 'Batch not found or access denied.'}), 403
 
     try:
         execute_query("""
@@ -196,7 +259,22 @@ def delete_batch(batch_id):
     """
     Delete a fish stocking batch from BATCH_T.
     Called when user clicks Delete on a fish batch row.
+    SECURITY FIX (Round 2): had zero ownership check — any user could
+    delete any other farm's fish stock batch by ID.
     """
+    user = request.current_user
+    is_admin = (user.get('roleName') == 'SUPER_ADMIN')
+
+    if not is_admin:
+        owned = execute_query("""
+            SELECT b.BATCH_ID FROM BATCH_T b
+            JOIN POND_T p ON b.POND_ID = p.POND_ID
+            JOIN FARM_T f ON p.FARM_ID = f.FARM_ID
+            WHERE b.BATCH_ID = %s AND f.USER_ID = %s
+        """, (batch_id, user.get('userId')), fetchone=True)
+        if not owned:
+            return jsonify({'success': False, 'message': 'Batch not found or access denied.'}), 403
+
     try:
         execute_query("DELETE FROM BATCH_T WHERE BATCH_ID = %s", (batch_id,))
         return jsonify({'success': True, 'message': 'Batch deleted.'}), 200
