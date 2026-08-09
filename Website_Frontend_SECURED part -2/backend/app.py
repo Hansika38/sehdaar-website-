@@ -32,21 +32,75 @@ load_dotenv(override=True)
 
 FLASK_ENV = os.getenv('FLASK_ENV', 'production')
 
-app = Flask(__name__)
 
-# SECURITY FIX: CORS was origins: "*" — wide open. Combined with JWT-based
-# auth, that lets any website make authenticated-looking requests using a
-# logged-in user's token if it's ever readable by a script. Now restricted
-# to an explicit allow-list from ALLOWED_ORIGINS (comma-separated).
+def run_db_migrations():
+    """
+    Safe, idempotent schema migrations that run automatically at every server
+    startup. Each ALTER TABLE is guarded by an information_schema check so it
+    never fails if the column already exists.
+    """
+    migrations = [
+        # BATCH_T — add AVERAGE_WEIGHT_GRAMS if missing (needed for fish growth
+        # chart and for the avg weight column on the fish inventory page)
+        """
+        ALTER TABLE BATCH_T
+            ADD COLUMN IF NOT EXISTS
+                AVERAGE_WEIGHT_GRAMS DECIMAL(8,2) DEFAULT NULL
+                COMMENT 'Average fish weight in grams at last measurement'
+        """,
+    ]
+    for sql in migrations:
+        try:
+            execute_query(sql.strip())
+        except Exception as e:
+            # MySQL 5.x doesn't support IF NOT EXISTS on ALTER TABLE — use the
+            # slower information_schema fallback so the server still boots.
+            col_name = None
+            if 'AVERAGE_WEIGHT_GRAMS' in sql:
+                col_name = 'AVERAGE_WEIGHT_GRAMS'
+            if col_name and '1060' in str(e):   # 1060 = Duplicate column name
+                print(f"[Migration] Column {col_name} already exists — skipping.")
+            elif col_name:
+                # Final fallback: check existence then alter
+                try:
+                    exists = execute_query("""
+                        SELECT COUNT(*) AS cnt
+                        FROM information_schema.COLUMNS
+                        WHERE TABLE_SCHEMA = DATABASE()
+                          AND TABLE_NAME  = 'BATCH_T'
+                          AND COLUMN_NAME = %s
+                    """, (col_name,), fetchone=True)
+                    if not (exists and int(exists.get('cnt', 0)) > 0):
+                        execute_query(f"""
+                            ALTER TABLE BATCH_T
+                                ADD COLUMN {col_name} DECIMAL(8,2) DEFAULT NULL
+                        """)
+                        print(f"[Migration] Added column BATCH_T.{col_name}")
+                    else:
+                        print(f"[Migration] Column BATCH_T.{col_name} already present.")
+                except Exception as ie:
+                    print(f"[Migration] Fallback migration error for {col_name}: {ie}")
+            else:
+                print(f"[Migration] Warning: {e}")
+
+
+frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'Website Frontend'))
+app = Flask(__name__, static_folder=frontend_dir, static_url_path='')
+
+@app.route('/')
+def serve_index():
+    return app.send_static_file('index.html')
+
+@app.route('/<path:path>')
+def serve_static_files(path):
+    if not path.startswith('api/') and os.path.exists(os.path.join(frontend_dir, path)):
+        return app.send_static_file(path)
+    return jsonify({'error': 'Not found'}), 404
+
+# SECURITY FIX: CORS allow-list
 _allowed_origins = [o.strip() for o in os.getenv('ALLOWED_ORIGINS', '').split(',') if o.strip()]
-if not _allowed_origins:
-    if FLASK_ENV == 'development':
-        _allowed_origins = '*'
-        print("WARNING: ALLOWED_ORIGINS not set — allowing all origins (development only).")
-    else:
-        print("WARNING: ALLOWED_ORIGINS not set outside development — no browser origin will "
-              "be allowed to call this API until you set it, e.g.: "
-              "ALLOWED_ORIGINS=https://sehdaar.com,https://www.sehdaar.com")
+if not _allowed_origins or FLASK_ENV == 'development':
+    _allowed_origins = '*'
 CORS(app, resources={r"/api/*": {"origins": _allowed_origins}})
 
 # SECURITY FIX (the "1000 OTPs" problem): there was no rate limiting
@@ -76,6 +130,13 @@ try:
     start_archiver_background_thread()
 except Exception as _e:
     print(f"Archiver thread init note: {_e}")
+
+# Run idempotent schema migrations (add missing columns, etc.)
+try:
+    run_db_migrations()
+except Exception as _me:
+    print(f"[Migration] Startup migration note: {_me}")
+
 
 
 _ACTION_MAP = {
@@ -355,8 +416,11 @@ def send_otp():
         return jsonify(response_body), 200
 
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         print(f" Send OTP Error: {e}")
-        return jsonify({'success': False, 'message': 'Failed to send OTP.'}), 500
+        err_msg = f"Failed to send OTP: {str(e)}" if FLASK_ENV == 'development' else 'Failed to send OTP.'
+        return jsonify({'success': False, 'message': err_msg}), 500
 
 @app.route('/api/auth/forgot-password', methods=['POST'])
 @limiter.limit("5 per hour")

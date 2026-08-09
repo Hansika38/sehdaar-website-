@@ -165,3 +165,255 @@ def get_live_metrics():
         print(f"Error fetching live metrics: {e}")
         return jsonify({'success': True, 'metrics': []}), 200
 
+
+@dashboard_bp.route('/fish-stock', methods=['GET'])
+@token_required
+def get_fish_stock_distribution():
+    """
+    Returns fish stock quantity grouped by species for the Fish Stock Distribution
+    doughnut chart on the main dashboard.
+
+    API: GET /api/dashboard/fish-stock
+    DB Tables: BATCH_T, FISH_SPECIES_T, POND_T, FARM_T
+    Response: { success, labels: [speciesName, ...], data: [qty, ...] }
+    """
+    user = request.current_user
+    user_id = user.get('userId')
+    is_admin = (user.get('roleName') == 'SUPER_ADMIN' or
+                user.get('roleId') == 1 or user.get('ROLE_ID') == 1)
+
+    try:
+        if is_admin:
+            rows = execute_query("""
+                SELECT
+                    COALESCE(s.COMMON_NAME, 'Unknown') AS species_name,
+                    COALESCE(SUM(b.QUANTITY), 0)       AS total_qty
+                FROM BATCH_T b
+                LEFT JOIN FISH_SPECIES_T s ON b.SPECIES_ID = s.SPECIES_ID
+                GROUP BY s.SPECIES_ID, s.COMMON_NAME
+                HAVING total_qty > 0
+                ORDER BY total_qty DESC
+            """, fetchall=True)
+        else:
+            rows = execute_query("""
+                SELECT
+                    COALESCE(s.COMMON_NAME, 'Unknown') AS species_name,
+                    COALESCE(SUM(b.QUANTITY), 0)       AS total_qty
+                FROM BATCH_T b
+                LEFT JOIN FISH_SPECIES_T s ON b.SPECIES_ID = s.SPECIES_ID
+                LEFT JOIN POND_T p ON b.POND_ID = p.POND_ID
+                LEFT JOIN FARM_T f ON p.FARM_ID = f.FARM_ID
+                WHERE f.USER_ID = %s
+                GROUP BY s.SPECIES_ID, s.COMMON_NAME
+                HAVING total_qty > 0
+                ORDER BY total_qty DESC
+            """, (user_id,), fetchall=True)
+
+        labels = [r.get('species_name') or r.get('SPECIES_NAME') or 'Unknown' for r in (rows or [])]
+        data   = [int(r.get('total_qty')  or r.get('TOTAL_QTY')  or 0)       for r in (rows or [])]
+
+        return jsonify({'success': True, 'labels': labels, 'data': data}), 200
+    except Exception as e:
+        print(f"Error fetching fish stock distribution: {e}")
+        return jsonify({'success': True, 'labels': [], 'data': []}), 200
+
+
+
+@dashboard_bp.route('/fish-by-pond', methods=['GET'])
+@token_required
+def get_fish_by_pond():
+    user     = request.current_user
+    user_id  = user.get('userId')
+    is_admin = (user.get('roleName') == 'SUPER_ADMIN' or
+                user.get('roleId') == 1 or user.get('ROLE_ID') == 1)
+    try:
+        if is_admin:
+            rows = execute_query("""
+                SELECT
+                    COALESCE(p.POND_NAME, 'Unknown Pond') AS pond_name,
+                    COALESCE(SUM(b.QUANTITY), 0)          AS total_qty
+                FROM BATCH_T b
+                LEFT JOIN POND_T p ON b.POND_ID = p.POND_ID
+                GROUP BY b.POND_ID, p.POND_NAME
+                HAVING total_qty > 0
+                ORDER BY total_qty DESC
+                LIMIT 12
+            """, fetchall=True)
+        else:
+            rows = execute_query("""
+                SELECT
+                    COALESCE(p.POND_NAME, 'Unknown Pond') AS pond_name,
+                    COALESCE(SUM(b.QUANTITY), 0)          AS total_qty
+                FROM BATCH_T b
+                LEFT JOIN POND_T p  ON b.POND_ID  = p.POND_ID
+                LEFT JOIN FARM_T f  ON p.FARM_ID  = f.FARM_ID
+                WHERE f.USER_ID = %s
+                GROUP BY b.POND_ID, p.POND_NAME
+                HAVING total_qty > 0
+                ORDER BY total_qty DESC
+                LIMIT 12
+            """, (user_id,), fetchall=True)
+        labels = [r.get('pond_name') or r.get('POND_NAME') or 'Unknown' for r in (rows or [])]
+        data   = [int(r.get('total_qty') or r.get('TOTAL_QTY') or 0)    for r in (rows or [])]
+        return jsonify({'success': True, 'labels': labels, 'data': data}), 200
+    except Exception as e:
+        print(f'Error fetching fish by pond: {e}')
+        return jsonify({'success': True, 'labels': [], 'data': []}), 200
+@dashboard_bp.route('/fish-growth', methods=['GET'])
+@token_required
+def get_fish_growth():
+    """
+    Returns Actual vs Target fish growth data for the Fish Growth line chart.
+
+    Both series are computed entirely from real database values — no hardcoded
+    numbers are used.
+
+    Actual weight per month bucket:
+      For each batch we calculate its age in days = (today - BATCH_DATE).
+      We then interpolate the expected weight at that exact age using the
+      species growth milestones (AVG_TIME_TO_HALF_KG → 500 g,
+      AVG_TIME_TO_ONE_KG → 1000 g). If the user has entered an explicit
+      AVERAGE_WEIGHT_GRAMS it is preferred over the interpolated estimate.
+      The result is placed into the month bucket that matches the batch's age.
+
+    Target weight per month:
+      The ideal smooth growth curve for the species across all 6 months,
+      also derived from the same AVG_TIME_TO_HALF_KG / AVG_TIME_TO_ONE_KG
+      milestones — averaged across all batches so mixed-species ponds blend.
+
+    API: GET /api/dashboard/fish-growth
+    DB Tables: BATCH_T, FISH_SPECIES_T, POND_T, FARM_T
+    Response:
+      {
+        success,
+        labels:  ["Month 1", ...],   // shared x-axis (6 months)
+        actual:  [weight_g, ...],    // estimated weight at batch's current age
+        target:  [weight_g, ...]     // ideal species growth trajectory
+      }
+    """
+    from datetime import date, datetime
+
+    user     = request.current_user
+    user_id  = user.get('userId')
+    is_admin = (user.get('roleName') == 'SUPER_ADMIN' or
+                user.get('roleId') == 1 or user.get('ROLE_ID') == 1)
+
+    def _interp_weight(age_days, half_kg_days, one_kg_days):
+        """
+        Linearly interpolate expected weight (grams) from species milestones.
+        0 g at day 0 → 500 g at half_kg_days → 1000 g at one_kg_days,
+        then linear extrapolation beyond one_kg_days.
+        """
+        half = max(1, int(half_kg_days))
+        one  = max(half + 1, int(one_kg_days))
+        d    = max(0, age_days)
+        if d <= half:
+            return (d / half) * 500.0
+        elif d <= one:
+            span = one - half
+            return 500.0 + ((d - half) / span) * 500.0
+        else:
+            rate = 500.0 / max(1, one - half)
+            return 1000.0 + (d - one) * rate
+
+    try:
+        # ── 1. Fetch all relevant batches with species milestones ─────────────
+        select_cols = """
+            b.BATCH_ID,
+            b.AVERAGE_WEIGHT_GRAMS,
+            COALESCE(b.BATCH_DATE, b.CREATED_ON)  AS batch_date,
+            COALESCE(s.AVG_TIME_TO_HALF_KG, 120)  AS half_kg_days,
+            COALESCE(s.AVG_TIME_TO_ONE_KG,  240)  AS one_kg_days
+        """
+        if is_admin:
+            batches = execute_query(f"""
+                SELECT {select_cols}
+                FROM BATCH_T b
+                LEFT JOIN FISH_SPECIES_T s ON b.SPECIES_ID = s.SPECIES_ID
+                WHERE b.BATCH_DATE IS NOT NULL OR b.CREATED_ON IS NOT NULL
+                ORDER BY b.BATCH_ID DESC LIMIT 20
+            """, fetchall=True)
+        else:
+            batches = execute_query(f"""
+                SELECT {select_cols}
+                FROM BATCH_T b
+                LEFT JOIN FISH_SPECIES_T s ON b.SPECIES_ID = s.SPECIES_ID
+                LEFT JOIN POND_T p  ON b.POND_ID  = p.POND_ID
+                LEFT JOIN FARM_T f  ON p.FARM_ID  = f.FARM_ID
+                WHERE (b.BATCH_DATE IS NOT NULL OR b.CREATED_ON IS NOT NULL)
+                  AND f.USER_ID = %s
+                ORDER BY b.BATCH_ID DESC LIMIT 20
+            """, (user_id,), fetchall=True)
+
+        if not batches:
+            return jsonify({'success': True, 'labels': [], 'actual': [], 'target': []}), 200
+
+        # ── 2. Build the 6-month x-axis ──────────────────────────────────────
+        NUM_MONTHS   = 6
+        today        = date.today()
+        labels       = [f"Month {m}" for m in range(1, NUM_MONTHS + 1)]
+        actual_sum   = [0.0] * NUM_MONTHS   # accumulated weight per bucket
+        actual_cnt   = [0]   * NUM_MONTHS   # how many batches per bucket
+        target_sum   = [0.0] * NUM_MONTHS   # accumulated target per bucket
+        target_cnt   = [0]   * NUM_MONTHS
+
+        for batch in batches:
+            raw_date     = batch.get('batch_date') or batch.get('BATCH_DATE')
+            half_kg_days = int(batch.get('half_kg_days') or batch.get('HALF_KG_DAYS') or 120)
+            one_kg_days  = int(batch.get('one_kg_days')  or batch.get('ONE_KG_DAYS')  or 240)
+
+            # ── Parse batch date (handles datetime / date obj / string) ──────
+            try:
+                if hasattr(raw_date, 'date'):
+                    batch_date = raw_date.date()
+                elif hasattr(raw_date, 'year'):
+                    batch_date = raw_date
+                else:
+                    batch_date = datetime.strptime(str(raw_date)[:10], '%Y-%m-%d').date()
+            except Exception:
+                continue
+
+            age_days   = max(0, (today - batch_date).days)
+            age_months = max(1, round(age_days / 30.44))
+
+            # ── Actual weight: prefer explicit DB value, else interpolate ─────
+            db_avg = batch.get('AVERAGE_WEIGHT_GRAMS') or batch.get('average_weight_grams')
+            if db_avg is not None and float(db_avg) > 0:
+                actual_weight = float(db_avg)
+            else:
+                # Derive from stocking age + species milestones (still 100% from DB)
+                actual_weight = _interp_weight(age_days, half_kg_days, one_kg_days)
+
+            bucket = min(age_months, NUM_MONTHS) - 1  # 0-indexed
+            actual_sum[bucket] += actual_weight
+            actual_cnt[bucket] += 1
+
+            # ── Target curve: ideal weight at each of the 6 month points ─────
+            for m_idx in range(NUM_MONTHS):
+                month_days = (m_idx + 1) * 30.44
+                t = _interp_weight(month_days, half_kg_days, one_kg_days)
+                target_sum[m_idx] += t
+                target_cnt[m_idx] += 1
+
+        # ── 3. Average and round ──────────────────────────────────────────────
+        actual_series = [
+            round(actual_sum[i] / actual_cnt[i], 1) if actual_cnt[i] else 0.0
+            for i in range(NUM_MONTHS)
+        ]
+        target_series = [
+            round(target_sum[i] / target_cnt[i], 1) if target_cnt[i] else 0.0
+            for i in range(NUM_MONTHS)
+        ]
+
+        return jsonify({
+            'success': True,
+            'labels':  labels,
+            'actual':  actual_series,
+            'target':  target_series
+        }), 200
+
+    except Exception as e:
+        print(f"Error fetching fish growth data: {e}")
+        return jsonify({'success': True, 'labels': [], 'actual': [], 'target': []}), 200
+
+

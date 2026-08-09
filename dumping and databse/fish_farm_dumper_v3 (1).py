@@ -371,7 +371,7 @@ class SchemaIntrospector:
         cur = self.conn.cursor()
         cur.execute(
             "SELECT 1 FROM INFORMATION_SCHEMA.TABLES "
-            "WHERE TABLE_SCHEMA=%s AND TABLE_NAME=%s",
+            "WHERE TABLE_SCHEMA=%s AND LOWER(TABLE_NAME)=LOWER(%s)",
             (self.database, table),
         )
         found = cur.fetchone() is not None
@@ -486,24 +486,29 @@ class OfflineSchemaIntrospector:
 
     def __init__(self, data: dict):
         self._data = data
+        self._table_map = {k.lower(): k for k in data.get("columns", {})}
+
+    def _canon(self, table: str) -> str:
+        return self._table_map.get(table.lower(), table)
 
     def columns(self, table: str) -> Dict[str, ColumnDef]:
-        raw = self._data["columns"].get(table)
+        canon = self._canon(table)
+        raw = self._data["columns"].get(canon)
         if raw is None:
             raise ValueError(f"Table '{table}' is not in the schema cache.")
         return {c: ColumnDef(**cd) for c, cd in raw.items()}
 
     def primary_key(self, table: str) -> List[str]:
-        return self._data["primary_keys"].get(table, [])
+        return self._data["primary_keys"].get(self._canon(table), [])
 
     def unique_keys(self, table: str) -> List[List[str]]:
-        return self._data["unique_keys"].get(table, [])
+        return self._data["unique_keys"].get(self._canon(table), [])
 
     def foreign_keys(self, table: str) -> List[Tuple[str, str, str]]:
-        return [tuple(x) for x in self._data["foreign_keys"].get(table, [])]
+        return [tuple(x) for x in self._data["foreign_keys"].get(self._canon(table), [])]
 
     def table_exists(self, table: str) -> bool:
-        return table in self._data["columns"]
+        return table.lower() in self._table_map
 
 
 # =============================================================================

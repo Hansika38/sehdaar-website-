@@ -158,10 +158,12 @@ def get_fish_batches():
             SELECT 
                 b.BATCH_ID,
                 b.POND_ID,
+                b.SPECIES_ID,
                 p.POND_NAME,
                 s.COMMON_NAME as SPECIES_NAME,
                 b.QUANTITY as INITIAL_QUANTITY,
                 b.QUANTITY as CURRENT_QUANTITY,
+                b.AVERAGE_WEIGHT_GRAMS,
                 COALESCE(DATE_FORMAT(b.BATCH_DATE, '%%Y-%%m-%%d'), DATE_FORMAT(b.CREATED_ON, '%%Y-%%m-%%d'), '—') as STOCKING_DATE
             FROM BATCH_T b
             LEFT JOIN POND_T p ON b.POND_ID = p.POND_ID
@@ -208,9 +210,9 @@ def create_batch():
 
     try:
         batch_id = execute_query("""
-            INSERT INTO BATCH_T (POND_ID, SPECIES_ID, QUANTITY, BATCH_DATE, BATCH_STATUS, ENABLED, CREATED_ON)
-            VALUES (%s, %s, %s, COALESCE(%s, CURDATE()), 'OPEN', 1, NOW())
-        """, (pond_id, species_id, initial_qty, stocking_date or None))
+            INSERT INTO BATCH_T (POND_ID, SPECIES_ID, QUANTITY, AVERAGE_WEIGHT_GRAMS, BATCH_DATE, BATCH_STATUS, ENABLED, CREATED_ON)
+            VALUES (%s, %s, %s, %s, COALESCE(%s, CURDATE()), 'OPEN', 1, NOW())
+        """, (pond_id, species_id, initial_qty, data.get('averageWeightGrams'), stocking_date or None))
         return jsonify({'success': True, 'message': 'Fish batch created.', 'batchId': batch_id}), 201
     except Exception as e:
         print(f"Error creating batch: {e}")
@@ -230,14 +232,16 @@ def update_batch(batch_id):
     data = request.get_json() or {}
     initial_qty = data.get('initialQuantity')
     stocking_date = data.get('stockingDate')
+    avg_weight = data.get('averageWeightGrams')
 
     try:
         execute_query("""
             UPDATE BATCH_T 
             SET QUANTITY = COALESCE(%s, QUANTITY),
-                BATCH_DATE = COALESCE(%s, BATCH_DATE)
+                BATCH_DATE = COALESCE(%s, BATCH_DATE),
+                AVERAGE_WEIGHT_GRAMS = COALESCE(%s, AVERAGE_WEIGHT_GRAMS)
             WHERE BATCH_ID = %s
-        """, (initial_qty, stocking_date or None, batch_id))
+        """, (initial_qty, stocking_date or None, avg_weight, batch_id))
         return jsonify({'success': True, 'message': 'Batch updated.'}), 200
     except Exception as e:
         print(f"Error updating batch: {e}")

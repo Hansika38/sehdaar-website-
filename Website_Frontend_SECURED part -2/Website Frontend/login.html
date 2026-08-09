@@ -190,7 +190,8 @@
         }
       } catch (err) {
         console.error('Login error:', err);
-        const isLive = window.location.protocol === 'https:' || !window.location.hostname.includes('localhost');
+        const isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+        const isLive = window.location.protocol === 'https:' || !isLocal;
         const errorMsg = isLive 
           ? `❌ <strong>Backend Unreachable from Live Site:</strong> Your Python Flask backend is running on local computer, so this Live website link cannot access http://localhost:5000 directly.`
           : `Unable to connect to backend server. Please ensure backend (http://localhost:5000) is running.`;
@@ -237,7 +238,8 @@
         }
       } catch (err) {
         console.error('Send OTP error:', err);
-        const isLive = window.location.protocol === 'https:' || !window.location.hostname.includes('localhost');
+        const isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+        const isLive = window.location.protocol === 'https:' || !isLocal;
         const errorMsg = isLive 
           ? `❌ <strong>Backend Unreachable from Live Site:</strong> Your Python Flask backend is running on local computer, so this Live website link cannot access http://localhost:5000 directly.`
           : `Unable to connect to backend server (http://localhost:5000).`;
@@ -283,7 +285,8 @@
         }
       } catch (err) {
         console.error('Verify OTP error:', err);
-        const isLive = window.location.protocol === 'https:' || !window.location.hostname.includes('localhost');
+        const isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+        const isLive = window.location.protocol === 'https:' || !isLocal;
         const errorMsg = isLive 
           ? `❌ <strong>Backend Unreachable from Live Site:</strong> Your Python Flask backend is running on local computer, so this Live website link cannot access http://localhost:5000 directly.`
           : `Unable to connect to backend server (http://localhost:5000).`;

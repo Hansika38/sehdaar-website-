@@ -6,5 +6,6 @@
   "POND_T": {
     "pondtyp": "POND_TYPE"
   },
-  "SENSOR_REALTIME_T": {}
+  "SENSOR_REALTIME_T": {},
+  "fish_t": {}
 }

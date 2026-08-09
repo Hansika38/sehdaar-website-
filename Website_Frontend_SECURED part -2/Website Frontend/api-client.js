@@ -115,6 +115,22 @@ const DEMO_DATA = {
       { BATCH_ID: 3, POND_ID: 3, POND_NAME: 'Sunrise Pond 1', SPECIES_NAME: 'Tilapia', INITIAL_QUANTITY: 5500, CURRENT_QUANTITY: 5100, AVERAGE_WEIGHT_GRAMS: 195.0, STOCKING_DATE: '2026-01-15' }
     ]
   },
+  fishStock: {
+    success: true,
+    labels: ['Rohu', 'Catla', 'Tilapia', 'Mrigal'],
+    data:   [3200,   2800,    5100,      2400]
+  },
+  fishByPond: {
+    success: true,
+    labels: ['Pond A', 'Pond B', 'Sunrise Pond 1', 'East Pond'],
+    data:   [3200,    2800,    5100,           2400]
+  },
+  fishGrowth: {
+    success: true,
+    labels: ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6'],
+    actual: [55.0, 140.0, 235.0, 310.0, 410.0, 490.0],
+    target: [83.0, 167.0, 250.0, 333.0, 417.0, 500.0]
+  },
   species: {
     success: true,
     species: [
@@ -445,6 +461,9 @@ const ApiClient = (() => {
         { SENSOR_NAME: 'Pond B pH', SENSOR_TYPE: 'pH', UNIT: 'pH', POND_NAME: 'Pond B', VALUE: 7.2, RECORDED_AT: new Date().toISOString() }
       ]
     }));
+    if (endpoint.includes('/dashboard/fish-stock'))  return delay(200).then(() => DEMO_DATA.fishStock);
+    if (endpoint.includes('/dashboard/fish-by-pond')) return delay(200).then(() => DEMO_DATA.fishByPond);
+    if (endpoint.includes('/dashboard/fish-growth')) return delay(200).then(() => DEMO_DATA.fishGrowth);
 
     // Default fallback
     return delay(200).then(() => ({ success: true, data: [], message: 'Demo data not available for this endpoint.' }));
@@ -465,6 +484,9 @@ const ApiClient = (() => {
     // Dashboard — blueprints/dashboard.py → FARM_T, POND_T, SENSOR_ALERT_T, BATCH_T
     getSummary: () => request('/dashboard/summary'),
     getLiveMetrics: () => request('/dashboard/live-metrics'),
+    getFishStockDistribution: () => request('/dashboard/fish-stock'),
+    getFishByPond: () => request('/dashboard/fish-by-pond'),
+    getFishGrowth: () => request('/dashboard/fish-growth'),
     getCompanyPortfolio: () => request('/settings/company'),
     getOperationalSummary: () => request('/reports/operational-summary'),
     getHarvestForecast: () => request('/reports/harvest-forecast'),

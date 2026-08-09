@@ -296,7 +296,7 @@ class TestInserterModes(unittest.TestCase):
         self.assertEqual(ins.inserted, 1)
 
     def test_sql_file_mode_writes_valid_looking_sql(self, tmp_path=Path("C:/temp/dumper_test_out")):
-        tmp_path.mkdir(exist_ok=True)
+        tmp_path.mkdir(parents=True, exist_ok=True)
         out = tmp_path / "test.sql"
         rows = [ProcessedRow(2, {"POND_NAME": "O'Brien's Pond", "FARM_ID": 1}, "ok")]
         ins = Inserter(None, "POND_T", "sql-file", 500, "skip", sql_out_path=out)
@@ -308,7 +308,7 @@ class TestInserterModes(unittest.TestCase):
     def test_upsert_mode_adds_on_duplicate_clause(self):
         rows = [ProcessedRow(2, {"POND_NAME": "A", "FARM_ID": 1}, "ok")]
         out = Path("C:/temp/dumper_test_out/upsert.sql")
-        out.parent.mkdir(exist_ok=True)
+        out.parent.mkdir(parents=True, exist_ok=True)
         ins = Inserter(None, "POND_T", "sql-file", 500, "upsert", sql_out_path=out)
         ins.run(rows)
         self.assertIn("ON DUPLICATE KEY UPDATE", out.read_text())
