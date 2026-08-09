@@ -129,7 +129,7 @@ const TRANSLATIONS = {
   "dash.pending_tasks": { en: "Pending Tasks", hi: "लंबित कार्य" },
   "dash.recent_alerts": { en: "Recent Alerts", hi: "हाल के अलर्ट" },
   "dash.upcoming_tasks": { en: "Upcoming Tasks", hi: "आगामी कार्य" },
-  "dash.fish_growth": { en: "Fish Growth", hi: "मछली की वृद्धि" },,
+  "dash.fish_growth": { en: "Fish Growth", hi: "मछली की वृद्धि" },
   "dash.stock_distribution": { en: "Fish Stock Distribution", hi: "मछली स्टॉक वितरण", pa: "ਮੱਛੀ ਸਟਾਕ ਵੰਡ", bn: "মাছ স্টক বন্টন", te: "చేపల స్టాక్ పంపిణీ", mr: "मत्स्य साठा वितरण", ta: "மீன் இருப்பு விநியோகம்", gu: "માછલી સ્ટોક વિતરણ", kn: "ಮೀನು ದಾಸ್ತಾನು ವಿತರಣೆ", ml: "മത്സ്യ സ്റ്റോക്ക് വിതരണം", ur: "مچھلی اسٹاک کی تقسیم" },
   "nav.dashboard": { en: "Dashboard", hi: "डैशबोर्ड", pa: "ਡੈਸ਼ਬੋਰਡ", bn: "ড্যাশবোর্ড", te: "డాష్‌బోర్డ్", mr: "डॅशबोर्ड", ta: "டாஷ்போர்டு", gu: "ડેશબોર્ડ", kn: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್", ml: "ഡാഷ്ബോർഡ്", ur: "ڈیش بورڈ" },
   "nav.farms": { en: "Farms", hi: "फार्म", pa: "ਫਾਰਮ", bn: "খামার", te: "ఫారమ్స్", mr: "शेत", ta: "பண்ணைகள்", gu: "ખેતરો", kn: "ಫಾರ್ಮ್‌ಗಳು", ml: "ഫാമുകൾ", ur: "فارمز" },
