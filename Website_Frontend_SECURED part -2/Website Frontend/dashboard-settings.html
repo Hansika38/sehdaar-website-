@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings | Sehdaar LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="settings.title">Settings</h1>
+            <p style="color:var(--text-secondary); margin-top:4px;">App, display, time zone, and device polling interval configurations.</p>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs" data-tab-group="settingsTabs">
+          <button class="tab active" data-tab="app" onclick="switchTab('settingsTabs', 'app')">App Settings (APP_SETTING_T)</button>
+          <button class="tab" data-tab="device" onclick="switchTab('settingsTabs', 'device')">Device Settings (DEVICE_SETTING_T)</button>
+        </div>
+
+        <!-- App Settings Tab Content -->
+        <div class="tab-content active" id="tab-app" data-tab-content="settingsTabs">
+          <div class="card mb-24">
+            <div class="card-header">
+              <h2 class="card-title">SECURITY CONFIGURATION</h2>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="settings.key">Setting Key</th>
+                      <th data-i18n="settings.value">Value</th>
+                      <th data-i18n="settings.data_type">Data Type</th>
+                      <th data-i18n="label.notes">Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>MAX_LOGIN_ATTEMPTS</strong></td>
+                      <td><input type="number" class="form-input" style="width: 120px;" value="5"></td>
+                      <td>INTEGER</td>
+                      <td>Maximum failed login attempts before locking account</td>
+                    </tr>
+                    <tr>
+                      <td><strong>OTP_EXPIRY_MINUTES</strong></td>
+                      <td><input type="number" class="form-input" style="width: 120px;" value="5"></td>
+                      <td>INTEGER</td>
+                      <td>Duration in minutes for which OTP remains valid</td>
+                    </tr>
+                    <tr>
+                      <td><strong>SESSION_TIMEOUT_MINUTES</strong></td>
+                      <td><input type="number" class="form-input" style="width: 120px;" value="30"></td>
+                      <td>INTEGER</td>
+                      <td>Automatic session termination after inactivity period</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-24">
+            <div class="card-header">
+              <h2 class="card-title">NOTIFICATION PREFERENCES</h2>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="settings.key">Setting Key</th>
+                      <th data-i18n="settings.value">Value</th>
+                      <th data-i18n="settings.data_type">Data Type</th>
+                      <th data-i18n="label.notes">Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>EMAIL_ALERTS_ENABLED</strong></td>
+                      <td><div class="toggle on"></div></td>
+                      <td>BOOLEAN</td>
+                      <td>Enable/Disable email notifications for sensor alerts (Sent to sehdaar@gmail.com)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>SMS_ALERTS_ENABLED</strong></td>
+                      <td><div class="toggle on"></div></td>
+                      <td>BOOLEAN</td>
+                      <td>Enable/Disable SMS alerts to supervisor phone numbers</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Display & Time Settings (Auto-Synced with Phone/Device) -->
+          <div class="card mb-24">
+            <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+              <h2 class="card-title">📱 DISPLAY & TIME SETTINGS</h2>
+              <span class="badge badge-success">✅ Auto-Synced with Phone Settings</span>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="settings.key">Setting Key</th>
+                      <th data-i18n="settings.value">Value (System Phone Settings)</th>
+                      <th data-i18n="settings.data_type">Data Type</th>
+                      <th data-i18n="label.notes">Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>DEFAULT_TIMEZONE</strong></td>
+                      <td><input type="text" class="form-input" id="autoTimezone" style="width: 280px; font-weight:600; background:#F8FAFC;" readonly></td>
+                      <td>STRING</td>
+                      <td>Auto-detected by default from user phone/system time zone</td>
+                    </tr>
+                    <tr>
+                      <td><strong>DEVICE_LOCALE_TIME</strong></td>
+                      <td><input type="text" class="form-input" id="autoTimeFormat" style="width: 280px; font-weight:600; background:#F8FAFC;" readonly></td>
+                      <td>STRING</td>
+                      <td>Auto-synced live clock time from user phone/device locale</td>
+                    </tr>
+                    <tr>
+                      <td><strong>THEME_MODE</strong></td>
+                      <td>
+                        <select class="form-select" style="width: 200px;">
+                          <option value="system" selected>📱 System / Phone Preference</option>
+                          <option value="light">Light Mode</option>
+                          <option value="dark">Dark Mode</option>
+                        </select>
+                      </td>
+                      <td>STRING</td>
+                      <td>Default application color scheme (Auto-synced with device theme)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Data & Device Intervals (Specified in Minutes) -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">DATA MANAGEMENT & DEVICE INTERVALS (In Minutes)</h2>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="settings.key">Setting Key</th>
+                      <th data-i18n="settings.value">Value (Minutes)</th>
+                      <th data-i18n="settings.data_type">Data Type</th>
+                      <th data-i18n="label.notes">Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>ARCHIVAL_DAYS</strong></td>
+                      <td><input type="number" class="form-input" style="width: 140px;" value="90"></td>
+                      <td>INTEGER</td>
+                      <td>Days after which realtime sensor data is archived to cold storage</td>
+                    </tr>
+                    <tr>
+                      <td><strong>READING_TIME_INTERVAL_MINUTES</strong></td>
+                      <td>
+                        <select class="form-select" style="width: 180px;">
+                          <option value="5">5 Minutes</option>
+                          <option value="10">10 Minutes</option>
+                          <option value="15">15 Minutes</option>
+                          <option value="30" selected>30 Minutes (Default)</option>
+                          <option value="60">60 Minutes (1 Hr)</option>
+                        </select>
+                      </td>
+                      <td>INTEGER (Minutes)</td>
+                      <td>Standard telemetry polling interval for all IoT sensor gateways (30 Minutes Default)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Device Settings Tab Content -->
+        <div class="tab-content" id="tab-device" data-tab-content="settingsTabs">
+          <div class="card">
+            <div class="card-header">
+              <div class="filters-bar">
+                <label class="form-label" style="margin-bottom:0;">Filter Device:</label>
+                <select class="filter-select" id="settingsDeviceSelect">
+                  <option value="">All Devices</option>
+                  <option value="1">Pond A Gateway</option>
+                  <option value="2">Pond B Gateway</option>
+                  <option value="3">Hatchery Main</option>
+                </select>
+              </div>
+            </div>
+            <div class="card-body card-body-flush">
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="sensors.device">Device</th>
+                      <th data-i18n="settings.key">Setting Key</th>
+                      <th data-i18n="settings.value">Value (Minutes)</th>
+                      <th data-i18n="settings.group">Group</th>
+                      <th data-i18n="settings.synced">Synced</th>
+                      <th>Last Synced</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Pond A Gateway</strong></td>
+                      <td>DATA_PUSH_INTERVAL_MINUTES</td>
+                      <td>10 Minutes</td>
+                      <td>CONNECTIVITY</td>
+                      <td><span class="badge badge-success">✅ Synced</span></td>
+                      <td>2026-07-22 09:00</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Pond A Gateway</strong></td>
+                      <td>READING_TIME_INTERVAL_MINUTES</td>
+                      <td>5 Minutes</td>
+                      <td>SAMPLING</td>
+                      <td><span class="badge badge-success">✅ Synced</span></td>
+                      <td>2026-07-22 09:00</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Pond A Gateway</strong></td>
+                      <td>ALERT_MODE</td>
+                      <td>IMMEDIATE</td>
+                      <td>ALERT</td>
+                      <td><span class="badge badge-warning">❌ Pending</span></td>
+                      <td>—</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Pond B Gateway</strong></td>
+                      <td>DATA_PUSH_INTERVAL_MINUTES</td>
+                      <td>15 Minutes</td>
+                      <td>CONNECTIVITY</td>
+                      <td><span class="badge badge-success">✅ Synced</span></td>
+                      <td>2026-07-22 08:30</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Pond B Gateway</strong></td>
+                      <td>SLEEP_SCHEDULE</td>
+                      <td>22:00-05:00</td>
+                      <td>POWER</td>
+                      <td><span class="badge badge-success">✅ Synced</span></td>
+                      <td>2026-07-22 08:30</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Hatchery Main</strong></td>
+                      <td>WIFI_SSID</td>
+                      <td>FarmNet_5G</td>
+                      <td>CONNECTIVITY</td>
+                      <td><span class="badge badge-success">✅ Synced</span></td>
+                      <td>2026-07-22 18:00</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initDashboard('settings', [
+        { href: 'dashboard.html', key: 'nav.dashboard', text: 'Dashboard' },
+        { href: '#', key: 'nav.settings', text: 'Settings' }
+      ]);
+
+      // Auto-detect timezone and clock format from system/phone settings
+      try {
+        const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        
+        document.getElementById('autoTimezone').value = userTimezone + ' (Auto-synced)';
+        document.getElementById('autoTimeFormat').value = nowStr + ' (Device System Time)';
+      } catch (err) {
+        console.log('Timezone auto-detect fallback');
+      }
+    });
+  </script>
+</body>
+</html>

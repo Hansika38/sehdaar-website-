@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User & Permission Management | Super Admin | Sehdaar LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h1 class="page-title">🛡️ User & Role Permission Management</h1>
+            <p style="color:var(--text-secondary); margin-top:4px;">Super Admin Console: Assign roles (Farmer, Supplier, Staff, User, Admin) and grant/revoke access permissions.</p>
+          </div>
+          <span class="badge badge-danger" style="font-size:0.9rem; padding:8px 16px;">🔑 Super Admin Authority</span>
+        </div>
+
+        <div class="card mb-24">
+          <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+            <h2 class="card-title">REGISTERED ACCOUNTS & ROLE PERMISSIONS</h2>
+            <button class="btn btn-secondary btn-sm" onclick="loadAdminUsers()">🔄 Refresh Accounts</button>
+          </div>
+          <div class="card-body card-body-flush">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Login ID</th>
+                    <th>User / Display Name</th>
+                    <th>Email Identity</th>
+                    <th>Mobile Number</th>
+                    <th>Entity Scope</th>
+                    <th>Assigned Role</th>
+                    <th>Access Permission</th>
+                    <th>Last Login</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersTableBody">
+                  <tr>
+                    <td colspan="9" style="text-align:center; padding:24px; color:var(--text-secondary);">Loading accounts from database...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Role Assignment Modal -->
+        <div class="modal-backdrop" id="roleModal" style="display:none;">
+          <div class="modal" style="max-width:500px;">
+            <div class="modal-header">
+              <h3 class="modal-title">Edit Role & Grant Permissions</h3>
+              <button class="modal-close" onclick="closeRoleModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+              <form id="roleAssignForm" onsubmit="handleRoleAssignment(event)">
+                <input type="hidden" id="modalLoginId">
+
+                <div class="form-group mb-16">
+                  <label class="form-label">User Email</label>
+                  <input type="text" class="form-input" id="modalUserEmail" readonly style="background:#F8FAFC;">
+                </div>
+
+                <div class="form-group mb-16">
+                  <label class="form-label">Assign Role (`LOGIN_ROLE_T`)</label>
+                  <select class="form-select" id="modalRoleId" required>
+                    <option value="1">1 - SUPER_ADMIN (Full System Access)</option>
+                    <option value="2">2 - FARMER (Farm Owner / Manager)</option>
+                    <option value="3">3 - SUPPLIER (Equipment & Feed Supplier)</option>
+                    <option value="4">4 - SUPERVISOR (Farm Supervisor)</option>
+                    <option value="5">5 - STAFF (Farm Operator / Worker)</option>
+                    <option value="6">6 - VISITOR (Read-Only Follower / Guest)</option>
+                  </select>
+                </div>
+
+                <div class="form-group mb-16">
+                  <label class="form-label">Assign Entity Type (`USER_T.ENTITY_TYPE`)</label>
+                  <select class="form-select" id="modalEntityType">
+                    <option value="INDIVIDUAL">INDIVIDUAL</option>
+                    <option value="FARMER">FARMER</option>
+                    <option value="SUPPLIER">SUPPLIER</option>
+                    <option value="BUSINESS">BUSINESS</option>
+                  </select>
+                </div>
+
+                <div class="form-group mb-16">
+                  <label class="form-label">Account Permission Status</label>
+                  <select class="form-select" id="modalEnabled">
+                    <option value="1">✅ Enabled (Granted Access)</option>
+                    <option value="0">❌ Disabled (Revoked Access / Blocked)</option>
+                  </select>
+                </div>
+
+                <div class="modal-footer" style="margin-top:24px; padding:0;">
+                  <button type="button" class="btn btn-secondary" onclick="closeRoleModal()">Cancel</button>
+                  <button type="submit" class="btn btn-primary">Save Role & Permissions</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="api-client.js"></script>
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    let usersList = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initDashboard('adminUsers', [
+        { href: 'dashboard.html', key: 'nav.dashboard', text: 'Dashboard' },
+        { href: '#', key: 'nav.admin_users', text: 'User Management' }
+      ]);
+
+      await loadAdminUsers();
+    });
+
+    async function loadAdminUsers() {
+      const tbody = document.getElementById('adminUsersTableBody');
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:24px;">Fetching user accounts from MySQL database...</td></tr>';
+      
+      try {
+        const res = await window.apiClient.getAllUsersAdmin();
+        if (res.success && res.users) {
+          usersList = res.users;
+          renderUsersTable(usersList);
+        } else {
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:red; padding:24px;">${res.message || 'Access Denied'}</td></tr>`;
+        }
+      } catch (err) {
+        console.error('Error loading admin users:', err);
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:red; padding:24px;">Failed to load user accounts.</td></tr>';
+      }
+    }
+
+    function renderUsersTable(users) {
+      const tbody = document.getElementById('adminUsersTableBody');
+      if (!users || users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:24px;">No user accounts found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = users.map(u => {
+        const isEnabled = u.ENABLED == 1;
+        const statusBadge = isEnabled 
+          ? '<span class="badge badge-success">✅ Enabled</span>' 
+          : '<span class="badge badge-danger">❌ Disabled</span>';
+        
+        let roleBadge = '<span class="badge badge-primary">' + (u.ROLE_NAME || 'Role ' + u.ROLE_ID) + '</span>';
+        const roleUpper = String(u.ROLE_NAME || '').toUpperCase();
+        if (u.ROLE_ID == 1 || roleUpper === 'SUPER_ADMIN') roleBadge = '<span class="badge badge-danger">👑 SUPER ADMIN</span>';
+        else if (u.ROLE_ID == 2 || roleUpper === 'FARMER') roleBadge = '<span class="badge badge-success">🌾 FARMER</span>';
+        else if (u.ROLE_ID == 3 || roleUpper === 'SUPPLIER') roleBadge = '<span class="badge badge-warning">🚚 SUPPLIER</span>';
+        else if (u.ROLE_ID == 4 || roleUpper === 'SUPERVISOR') roleBadge = '<span class="badge badge-accent" style="background:#FEF3C7; color:#92400E;">👔 SUPERVISOR</span>';
+        else if (u.ROLE_ID == 5 || roleUpper === 'STAFF') roleBadge = '<span class="badge badge-accent">👷 STAFF</span>';
+        else if (u.ROLE_ID == 6 || roleUpper === 'VISITOR' || roleUpper === 'VIEWER') roleBadge = '<span class="badge badge-secondary" style="background:#E2E8F0; color:#334155;">👁️ VISITOR</span>';
+
+        const lastLoginStr = u.LAST_LOGIN ? new Date(u.LAST_LOGIN).toLocaleString() : 'Never';
+
+        return `
+          <tr>
+            <td><strong>#${u.LOGIN_ID}</strong></td>
+            <td><strong>${u.DISPLAY_NAME || u.LEGAL_NAME || 'User'}</strong></td>
+            <td>${u.LOGIN_EMAIL || 'N/A'}</td>
+            <td>${u.MOBILE || 'N/A'}</td>
+            <td><code>${u.ENTITY_TYPE || 'INDIVIDUAL'}</code></td>
+            <td>${roleBadge}</td>
+            <td>${statusBadge}</td>
+            <td style="font-size:0.85rem;">${lastLoginStr}</td>
+            <td>
+              <button class="btn btn-sm btn-secondary" onclick="openRoleModal(${u.LOGIN_ID})">⚙️ Assign Role</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openRoleModal(loginId) {
+      const user = usersList.find(u => u.LOGIN_ID == loginId);
+      if (!user) return;
+
+      document.getElementById('modalLoginId').value = user.LOGIN_ID;
+      document.getElementById('modalUserEmail').value = user.LOGIN_EMAIL;
+      document.getElementById('modalRoleId').value = user.ROLE_ID || 2;
+      document.getElementById('modalEntityType').value = user.ENTITY_TYPE || 'INDIVIDUAL';
+      document.getElementById('modalEnabled').value = user.ENABLED ? "1" : "0";
+
+      document.getElementById('roleModal').style.display = 'flex';
+    }
+
+    function closeRoleModal() {
+      document.getElementById('roleModal').style.display = 'none';
+    }
+
+    async function handleRoleAssignment(e) {
+      e.preventDefault();
+      const loginId = document.getElementById('modalLoginId').value;
+      const roleData = {
+        roleId: parseInt(document.getElementById('modalRoleId').value),
+        entityType: document.getElementById('modalEntityType').value,
+        enabled: document.getElementById('modalEnabled').value === "1"
+      };
+
+      try {
+        const res = await window.apiClient.updateUserRoleAdmin(loginId, roleData);
+        if (res.success) {
+          alert('✅ Role and permissions updated successfully in MySQL!');
+          closeRoleModal();
+          await loadAdminUsers();
+        } else {
+          alert('❌ Update failed: ' + res.message);
+        }
+      } catch (err) {
+        alert('❌ Error assigning role: ' + err.message);
+      }
+    }
+  </script>
+</body>
+</html>

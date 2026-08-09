@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IoT Devices | SEHDAAR LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="devices.title">IoT Gateways & Sensors</h1>
+          </div>
+          <button class="btn btn-accent" onclick="openAddDeviceModal()" data-i18n="devices.add">+ Add Device</button>
+        </div>
+
+        <div class="stat-cards">
+          <div class="stat-card stat-card-accent">
+            <span class="stat-card-label" data-i18n="dash.total_farms">Total Devices</span>
+            <span class="stat-card-value" id="totalDevicesCount">--</span>
+          </div>
+          <div class="stat-card stat-card-success">
+            <span class="stat-card-label" data-i18n="devices.online">Online</span>
+            <span class="stat-card-value" id="onlineCount">--</span>
+          </div>
+          <div class="stat-card stat-card-danger">
+            <span class="stat-card-label" data-i18n="devices.offline">Offline</span>
+            <span class="stat-card-value" id="offlineCount">--</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="filters-bar">
+              <input type="text" class="filter-input" id="deviceSearch" onkeyup="filterTable('deviceSearch', 'deviceTable')" data-i18n-placeholder="btn.search" placeholder="Search devices...">
+            </div>
+          </div>
+          <div class="card-body card-body-flush">
+            <div class="table-wrap">
+              <table class="data-table" id="deviceTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="devices.device_name">Device Name</th>
+                    <th data-i18n="devices.serial_no">Factory ID (Serial)</th>
+                    <th data-i18n="devices.pond">Pond</th>
+                    <th data-i18n="devices.reading_interval">Reading Interval</th>
+                    <th data-i18n="devices.firmware">Firmware</th>
+                    <th data-i18n="devices.install_date">Install Date</th>
+                    <th data-i18n="devices.last_reported">Last Reported</th>
+                    <th data-i18n="label.status">Status</th>
+                    <th data-i18n="label.actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="deviceTableBody">
+                  <!-- tbody generated dynamically from MySQL DEVICE_T database -->
+                  <tr><td colspan="9" style="text-align:center; padding:20px;">Loading IoT devices from database...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Device Modal -->
+  <div class="modal-overlay" id="deviceModal">
+    <div class="modal" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="deviceModalTitle">Add New Device</h3>
+        <button class="modal-close" onclick="closeModal('deviceModal')">&times;</button>
+      </div>
+      <form id="deviceForm" onsubmit="saveDevice(event)">
+        <input type="hidden" id="editDeviceId">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="devices.device_name">Device Name / Model</label>
+              <input type="text" class="form-input" id="deviceName" required placeholder="e.g. ESP32 Gateway Node">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="devices.serial_no">Factory Serial Number</label>
+              <input type="text" class="form-input" id="deviceSerial" required placeholder="e.g. GW-2026-001">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="devices.pond">Assign to Pond</label>
+              <select class="form-select" id="devicePondSelect">
+                <option value="">Loading ponds...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Reading Interval (Minutes)</label>
+              <input type="number" class="form-input" id="deviceInterval" value="10" min="1" required placeholder="e.g. 10">
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label class="form-label" data-i18n="devices.firmware">Firmware Version</label>
+              <input type="text" class="form-input" id="deviceFw" placeholder="e.g. v2.1.4" value="v2.1.4">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Install Date</label>
+              <input type="date" class="form-input" id="deviceInstallDate">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="label.status">Device Status</label>
+              <select class="form-select" id="deviceStatus">
+                <option value="ONLINE">Online</option>
+                <option value="OFFLINE">Offline</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('deviceModal')" data-i18n="btn.cancel">Cancel</button>
+          <button type="submit" class="btn btn-accent" data-i18n="btn.save">Save Device</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="api-client.js"></script>
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    let deviceList = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initDashboard('devices', [
+        { href: 'dashboard.html', key: 'nav.dashboard', text: 'Dashboard' },
+        { href: '#', key: 'nav.devices', text: 'Devices' }
+      ]);
+      await loadPondsForDevices();
+      await loadDevicesFromDB();
+    });
+
+    async function loadPondsForDevices() {
+      try {
+        const res = await window.apiClient.getPonds();
+        const select = document.getElementById('devicePondSelect');
+        select.innerHTML = '<option value="">Auto Assign Default Pond</option>';
+        if (res && res.success && res.ponds) {
+          res.ponds.forEach(p => {
+            select.innerHTML += `<option value="${p.POND_ID}">${p.POND_NAME} (${p.FARM_NAME || 'Farm'})</option>`;
+          });
+        }
+      } catch (err) {
+        console.error('Error loading ponds for devices dropdown:', err);
+      }
+    }
+
+    /**
+     * loadDevicesFromDB()
+     * Fetches real IoT device entries from MySQL database (DEVICE_T).
+     */
+    async function loadDevicesFromDB() {
+      const tbody = document.getElementById('deviceTableBody');
+      try {
+        const res = await window.apiClient.getDevices();
+        if (res && res.success && res.devices && res.devices.length > 0) {
+          deviceList = res.devices;
+          tbody.innerHTML = '';
+          let online = 0, offline = 0;
+          deviceList.forEach(d => {
+            const isOnline = d.ENABLED == 1;
+            if (isOnline) online++; else offline++;
+            const lastReported = d.LAST_REPORTED_ON ? String(d.LAST_REPORTED_ON).replace('T', ' ').substring(0, 16) : '—';
+            const installDate = d.INSTALL_DATE ? String(d.INSTALL_DATE).split('T')[0] : '—';
+            const interval = d.READING_INTERVAL_MINUTES ? `⏱️ ${d.READING_INTERVAL_MINUTES} Min` : '⏱️ 10 Min';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td><strong>${d.MODEL_NAME || d.DEVICE_ALIAS || '—'}</strong></td>
+              <td class="d-serial">${d.SERIAL_NUMBER || d.FACTORY_ID || '—'}</td>
+              <td class="d-pond">
+                <strong>${d.POND_NAME || 'Unassigned'}</strong>
+                ${d.FARM_NAME ? `<br><span style="color:#9ca3af; font-size:0.75rem; font-weight:500;">🏡 ${d.FARM_NAME}</span>` : ''}
+              </td>
+              <td class="d-interval">${interval}</td>
+              <td class="d-fw">${d.FIRMWARE_VERSION || 'v2.1.4'}</td>
+              <td class="d-date">${installDate}</td>
+              <td>${lastReported}</td>
+              <td class="d-stat">${isOnline ? '<span class="badge badge-success">Online</span>' : '<span class="badge badge-danger">Offline</span>'}</td>
+              <td>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn btn-outline btn-sm" onclick="openEditDeviceModal(${d.DEVICE_ID})">Edit</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteDeviceItem(${d.DEVICE_ID})">Delete</button>
+                </div>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+          document.getElementById('totalDevicesCount').textContent = deviceList.length;
+          document.getElementById('onlineCount').textContent = online;
+          document.getElementById('offlineCount').textContent = offline;
+        } else {
+          deviceList = [];
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px;">No IoT devices registered in database. Click "+ Add Device" to register one.</td></tr>';
+          document.getElementById('totalDevicesCount').textContent = '0';
+          document.getElementById('onlineCount').textContent = '0';
+          document.getElementById('offlineCount').textContent = '0';
+        }
+      } catch (err) {
+        console.error('Error loading devices:', err);
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:20px; color:var(--danger);">Failed to load devices from database.</td></tr>';
+      }
+    }
+
+    async function openAddDeviceModal() {
+      document.getElementById('deviceForm').reset();
+      document.getElementById('editDeviceId').value = '';
+      document.getElementById('deviceModalTitle').innerText = 'Add New Device';
+      document.getElementById('deviceInstallDate').value = new Date().toISOString().split('T')[0];
+      await loadPondsForDevices();
+      openModal('deviceModal');
+    }
+
+    async function openEditDeviceModal(id) {
+      document.getElementById('deviceForm').reset();
+      document.getElementById('editDeviceId').value = id;
+      document.getElementById('deviceModalTitle').innerText = 'Edit Device Settings';
+      await loadPondsForDevices();
+
+      const d = deviceList.find(item => item.DEVICE_ID === id);
+      if (d) {
+        document.getElementById('deviceName').value = d.MODEL_NAME || d.DEVICE_ALIAS || '';
+        document.getElementById('deviceSerial').value = d.SERIAL_NUMBER || d.FACTORY_ID || '';
+        document.getElementById('devicePondSelect').value = d.POND_ID || '';
+        document.getElementById('deviceInterval').value = d.READING_INTERVAL_MINUTES || 10;
+        document.getElementById('deviceFw').value = d.FIRMWARE_VERSION || 'v2.1.4';
+        document.getElementById('deviceInstallDate').value = d.INSTALL_DATE ? d.INSTALL_DATE.substring(0, 10) : new Date().toISOString().split('T')[0];
+        document.getElementById('deviceStatus').value = d.ENABLED == 1 ? 'ONLINE' : 'OFFLINE';
+      }
+      openModal('deviceModal');
+    }
+
+    async function deleteDeviceItem(id) {
+      if (confirm('Are you sure you want to delete this IoT Device from the database?')) {
+        try {
+          const res = await window.apiClient.deleteDevice(id);
+          if (res.success) {
+            await loadDevicesFromDB();
+          } else {
+            alert('Failed to delete device: ' + res.message);
+          }
+        } catch (err) {
+          alert('Error deleting device: ' + err.message);
+        }
+      }
+    }
+
+    async function saveDevice(e) {
+      e.preventDefault();
+      const devId = document.getElementById('editDeviceId').value;
+      const serial = document.getElementById('deviceSerial').value.trim();
+      const model = document.getElementById('deviceName').value.trim();
+      const fw = document.getElementById('deviceFw').value.trim();
+      const pondIdVal = document.getElementById('devicePondSelect').value;
+      const intervalVal = parseInt(document.getElementById('deviceInterval').value) || 10;
+      const installDateVal = document.getElementById('deviceInstallDate').value;
+      const statusVal = document.getElementById('deviceStatus').value;
+
+      const payload = {
+        serialNumber: serial,
+        modelName: model,
+        firmwareVersion: fw,
+        pondId: pondIdVal ? parseInt(pondIdVal) : null,
+        readingIntervalMinutes: intervalVal,
+        installDate: installDateVal || null,
+        status: statusVal
+      };
+
+      try {
+        let res;
+        if (devId) {
+          res = await window.apiClient.updateDevice(devId, payload);
+        } else {
+          res = await window.apiClient.createDevice(payload);
+        }
+
+        if (res.success) {
+          closeModal('deviceModal');
+          await loadDevicesFromDB();
+        } else {
+          alert('Error saving device: ' + res.message);
+        }
+      } catch (err) {
+        alert('Error saving device: ' + err.message);
+      }
+    }
+  </script>
+</body>
+</html>

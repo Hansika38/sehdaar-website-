@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fish Species | SEHDAAR LLP</title>
+  <link rel="stylesheet" href="dashboard-styles.css">
+</head>
+<body>
+  <div class="dash-layout">
+    <aside class="dash-sidebar" id="dash-sidebar"></aside>
+    <div class="dash-main">
+      <header class="dash-header" id="dash-header"></header>
+      <div class="dash-content">
+        
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" data-i18n="species.title">Fish Species Catalogue</h1>
+          </div>
+          <button class="btn btn-accent" onclick="openAddSpeciesModal()" data-i18n="species.add">+ Add Species</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="filters-bar">
+              <input type="text" class="filter-input" id="speciesSearch" onkeyup="filterTable('speciesSearch', 'speciesTable')" data-i18n-placeholder="btn.search" placeholder="Search...">
+            </div>
+          </div>
+          <div class="card-body card-body-flush">
+            <div class="table-wrap">
+              <table class="data-table" id="speciesTable">
+                <thead>
+                  <tr>
+                    <th data-i18n="species.common_name">Common Name</th>
+                    <th data-i18n="species.scientific_name">Scientific Name</th>
+                    <th data-i18n="species.half_kg_days">Days to 0.5 kg</th>
+                    <th data-i18n="species.one_kg_days">Days to 1.0 kg</th>
+                    <th data-i18n="species.market_days">Days to Market</th>
+                    <th data-i18n="species.temp_range">Temp Range (°C)</th>
+                    <th data-i18n="species.ph_range">pH Range</th>
+                    <th data-i18n="species.do_min">Min DO (mg/L)</th>
+                    <th data-i18n="label.status">Status</th>
+                    <th data-i18n="label.actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="speciesTableBody">
+                  <tr><td colspan="10" style="text-align:center; padding:20px;">Loading species from database...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Species Modal -->
+  <div class="modal-overlay" id="speciesModal">
+    <div class="modal" style="max-width: 580px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="speciesModalTitle">Add New Species</h3>
+        <button class="modal-close" onclick="closeModal('speciesModal')">&times;</button>
+      </div>
+      <form id="speciesForm" onsubmit="saveSpecies(event)">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" data-i18n="species.common_name">Common Name</label>
+              <input type="text" class="form-input" id="specCommon" required placeholder="e.g. Rohu">
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-i18n="species.scientific_name">Scientific Name</label>
+              <input type="text" class="form-input" id="specSci" required placeholder="e.g. Labeo rohita">
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label class="form-label">Days to 0.5 kg</label>
+              <input type="number" class="form-input" id="specD1" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Days to 1.0 kg</label>
+              <input type="number" class="form-input" id="specD2" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Days to Market</label>
+              <input type="number" class="form-input" id="specD3" required>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label class="form-label">Temp Range (°C)</label>
+              <input type="text" class="form-input" id="specTemp" required placeholder="e.g. 25.0 - 32.0">
+            </div>
+            <div class="form-group">
+              <label class="form-label">pH Range</label>
+              <input type="text" class="form-input" id="specPh" required placeholder="e.g. 6.5 - 8.5">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Min DO (mg/L)</label>
+              <input type="number" step="0.1" class="form-input" id="specDo" required placeholder="e.g. 5.0">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('speciesModal')" data-i18n="btn.cancel">Cancel</button>
+          <button type="submit" class="btn btn-accent" data-i18n="btn.save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="api-client.js"></script>
+  <script src="i18n.js"></script>
+  <script src="dashboard-script.js"></script>
+  <script>
+    let activeEditingId = null;
+    let speciesList = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initDashboard('species', [
+        { href: 'dashboard.html', key: 'nav.dashboard', text: 'Dashboard' },
+        { href: '#', key: 'nav.fish_species', text: 'Fish Species' }
+      ]);
+      await loadSpeciesFromDB();
+    });
+
+    async function loadSpeciesFromDB() {
+      const tbody = document.getElementById('speciesTableBody');
+      try {
+        const res = await window.apiClient.getSpecies();
+        if (res.success && res.species && res.species.length > 0) {
+          speciesList = res.species;
+          tbody.innerHTML = '';
+          speciesList.forEach(sp => {
+            const tr = document.createElement('tr');
+            const tempRange = (sp.OPTIMAL_TEMP_MIN !== null && sp.OPTIMAL_TEMP_MAX !== null) ? `${sp.OPTIMAL_TEMP_MIN} - ${sp.OPTIMAL_TEMP_MAX}` : '—';
+            const phRange = (sp.OPTIMAL_PH_MIN !== null && sp.OPTIMAL_PH_MAX !== null) ? `${sp.OPTIMAL_PH_MIN} - ${sp.OPTIMAL_PH_MAX}` : '—';
+            const statusBadge = (sp.ENABLED === 1 || sp.ENABLED === true || sp.ENABLED === undefined) 
+              ? '<span class="badge badge-success" data-i18n="label.active">Active</span>'
+              : '<span class="badge" style="background:#9ca3af; color:#ffffff;">Inactive (Soft Deleted)</span>';
+            tr.innerHTML = `
+              <td><strong>${sp.COMMON_NAME || ''}</strong></td>
+              <td class="s-sci"><em>${sp.SCIENTIFIC_NAME || '—'}</em></td>
+              <td class="s-d1">${sp.AVG_TIME_TO_HALF_KG || '—'}</td>
+              <td class="s-d2">${sp.AVG_TIME_TO_ONE_KG || '—'}</td>
+              <td class="s-d3">${sp.AVG_DAYS_TO_MARKET || '—'}</td>
+              <td class="s-temp">${tempRange}</td>
+              <td class="s-ph">${phRange}</td>
+              <td class="s-do">${sp.OPTIMAL_DO_MIN !== null ? sp.OPTIMAL_DO_MIN : '—'}</td>
+              <td>${statusBadge}</td>
+              <td>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn btn-outline btn-sm" onclick="editSpeciesItem(${sp.SPECIES_ID})" data-i18n="btn.edit">Edit</button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteSpeciesItem(${sp.SPECIES_ID})" data-i18n="btn.delete">Delete</button>
+                </div>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        } else {
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px;">No species found in database. Click "+ Add Species" to create one.</td></tr>';
+        }
+      } catch (err) {
+        console.error('Error loading species:', err);
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:20px; color:var(--danger);">Failed to load species from database.</td></tr>';
+      }
+    }
+
+    function openAddSpeciesModal() {
+      activeEditingId = null;
+      document.getElementById('speciesForm').reset();
+      document.getElementById('speciesModalTitle').innerText = 'Add New Species';
+      openModal('speciesModal');
+    }
+
+    function editSpeciesItem(id) {
+      const sp = speciesList.find(s => s.SPECIES_ID === id);
+      if (!sp) return;
+
+      activeEditingId = id;
+      document.getElementById('speciesModalTitle').innerText = 'Edit Species';
+      document.getElementById('specCommon').value = sp.COMMON_NAME || '';
+      document.getElementById('specSci').value = sp.SCIENTIFIC_NAME || '';
+      document.getElementById('specD1').value = sp.AVG_TIME_TO_HALF_KG || '';
+      document.getElementById('specD2').value = sp.AVG_TIME_TO_ONE_KG || '';
+      document.getElementById('specD3').value = sp.AVG_DAYS_TO_MARKET || '';
+      
+      const tempMin = sp.OPTIMAL_TEMP_MIN !== null ? sp.OPTIMAL_TEMP_MIN : '';
+      const tempMax = sp.OPTIMAL_TEMP_MAX !== null ? sp.OPTIMAL_TEMP_MAX : '';
+      document.getElementById('specTemp').value = (tempMin !== '' && tempMax !== '') ? `${tempMin} - ${tempMax}` : '';
+
+      const phMin = sp.OPTIMAL_PH_MIN !== null ? sp.OPTIMAL_PH_MIN : '';
+      const phMax = sp.OPTIMAL_PH_MAX !== null ? sp.OPTIMAL_PH_MAX : '';
+      document.getElementById('specPh').value = (phMin !== '' && phMax !== '') ? `${phMin} - ${phMax}` : '';
+
+      document.getElementById('specDo').value = sp.OPTIMAL_DO_MIN !== null ? sp.OPTIMAL_DO_MIN : '';
+      openModal('speciesModal');
+    }
+
+    async function deleteSpeciesItem(id) {
+      if (confirm('Are you sure you want to delete this species from the database?')) {
+        try {
+          const res = await window.apiClient.deleteSpecies(id);
+          if (res.success) {
+            alert('✅ ' + (res.message || 'Operation successful.'));
+            await loadSpeciesFromDB();
+          } else {
+            alert('Failed to delete species: ' + res.message);
+          }
+        } catch (err) {
+          alert('Error deleting species: ' + err.message);
+        }
+      }
+    }
+
+    async function saveSpecies(e) {
+      e.preventDefault();
+      const common = document.getElementById('specCommon').value;
+      const sci = document.getElementById('specSci').value;
+      const d1 = parseInt(document.getElementById('specD1').value) || null;
+      const d2 = parseInt(document.getElementById('specD2').value) || null;
+      const d3 = parseInt(document.getElementById('specD3').value) || null;
+      const tempStr = document.getElementById('specTemp').value;
+      const phStr = document.getElementById('specPh').value;
+      const doVal = parseFloat(document.getElementById('specDo').value) || null;
+
+      const tempParts = tempStr.split('-').map(s => parseFloat(s.trim()));
+      const phParts = phStr.split('-').map(s => parseFloat(s.trim()));
+
+      const payload = {
+        commonName: common,
+        scientificName: sci,
+        halfKgDays: d1,
+        oneKgDays: d2,
+        marketDays: d3,
+        tempMin: tempParts[0] || null,
+        tempMax: tempParts[1] || null,
+        phMin: phParts[0] || null,
+        phMax: phParts[1] || null,
+        doMin: doVal
+      };
+
+      try {
+        let res;
+        if (activeEditingId) {
+          res = await window.apiClient.updateSpecies(activeEditingId, payload);
+        } else {
+          res = await window.apiClient.createSpecies(payload);
+        }
+
+        if (res.success) {
+          closeModal('speciesModal');
+          await loadSpeciesFromDB();
+        } else {
+          alert('Error saving species: ' + res.message);
+        }
+      } catch (err) {
+        alert('Error saving species: ' + err.message);
+      }
+    }
+  </script>
+</body>
+</html>
